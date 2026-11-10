@@ -6,8 +6,20 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/MainMenu.unity
+    guid: b528c9fa64a2e3c4a869932fb1cbe9ea
+  - enabled: 1
+    path: Assets/Scenes/Level01_Pantry.unity
+    guid: 64f86dec852d2724c9c4b4a088df16d0
+  - enabled: 1
+    path: Assets/Scenes/Level02_Cellar.unity
+    guid: 8db87673180d102479645dd36251aaf4
+  - enabled: 1
+    path: Assets/Scenes/Boss_TrashKing.unity
+    guid: e69fec9f79254974e809dc8eb7ec64ad
+  - enabled: 1
+    path: Assets/Scenes/Ending.unity
+    guid: dd6531b3f2085964fac5d6ff1f00ea62
   m_configObjects:
-    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 1bdfc3ad88d59ec4699cb21669f84d43, type: 3}
   m_UseUCBPForAssetBundles: 0
