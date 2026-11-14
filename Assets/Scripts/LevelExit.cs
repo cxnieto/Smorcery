@@ -8,6 +8,9 @@ public class LevelExit : MonoBehaviour
     void OnTriggerEnter2D(Collider2D other)
     {
         if (other.GetComponentInParent<PlayerController>() != null)
+        {
+            SaveSystem.Save(nextScene, "");
             SceneManager.LoadScene(nextScene);
+        }
     }
 }

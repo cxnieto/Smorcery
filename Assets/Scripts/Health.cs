@@ -52,6 +52,17 @@ public class Health : MonoBehaviour
         return true;
     }
 
+    public void LoseHealth(int amount)
+    {
+        if (IsDead())
+            return;
+
+        currentHealth -= amount;
+        if (currentHealth < 1)
+            currentHealth = 1;
+        OnChanged?.Invoke();
+    }
+
     public void Heal()
     {
         currentHealth = maxHealth;

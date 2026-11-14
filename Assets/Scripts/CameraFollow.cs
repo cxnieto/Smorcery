@@ -24,6 +24,8 @@ public class CameraFollow : MonoBehaviour
     void Start()
     {
         followPosition = transform.position;
+        if (target != null)
+            followPosition = new Vector3(target.position.x + offset.x, target.position.y + offset.y, transform.position.z);
     }
 
     void LateUpdate()

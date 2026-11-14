@@ -14,6 +14,7 @@ public class PlayerCombat : MonoBehaviour
     public float hitStopTime = 0.05f;
 
     PlayerController player;
+    PlayerMagic magic;
     InputAction attackAction;
     float attackTimer;
     bool hitStopping;
@@ -21,6 +22,7 @@ public class PlayerCombat : MonoBehaviour
     void Awake()
     {
         player = GetComponent<PlayerController>();
+        magic = GetComponent<PlayerMagic>();
         attackAction = InputSystem.actions.FindAction("Attack");
 
         swordSide.OnHit += OnSwordHit;
@@ -67,7 +69,9 @@ public class PlayerCombat : MonoBehaviour
     void OnSwordHit(Health enemy)
     {
         GameEvents.OnCameraShake?.Invoke(0.1f, 0.08f);
-        if (!hitStopping)
+        if (magic != null)
+            magic.AddHeat();
+        if (!hitStopping && !PauseMenu.isPaused)
             StartCoroutine(HitStop());
     }
 
@@ -82,7 +86,8 @@ public class PlayerCombat : MonoBehaviour
         hitStopping = true;
         Time.timeScale = 0f;
         yield return new WaitForSecondsRealtime(hitStopTime);
-        Time.timeScale = 1f;
+        if (!PauseMenu.isPaused)
+            Time.timeScale = 1f;
         hitStopping = false;
     }
 }
