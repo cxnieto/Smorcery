@@ -6,6 +6,7 @@ public class Hitbox : MonoBehaviour
 {
     public int damage = 1;
     public bool oncePerActivation = true;
+    public bool killInstantly;
     public Action<Health> OnHit;
 
     List<Health> alreadyHit = new List<Health>();
@@ -38,6 +39,12 @@ public class Hitbox : MonoBehaviour
             return;
         if (oncePerActivation && alreadyHit.Contains(target))
             return;
+
+        if (killInstantly)
+        {
+            target.Kill();
+            return;
+        }
 
         if (target.TakeDamage(damage, transform.position))
         {

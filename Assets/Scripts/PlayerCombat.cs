@@ -12,11 +12,14 @@ public class PlayerCombat : MonoBehaviour
     public float attackTime = 0.1f;
     public float pogoForce = 12f;
     public float hitStopTime = 0.05f;
+    public float attackBufferTime = 0.15f;
+    public float recoilSpeed = 5f;
 
     PlayerController player;
     PlayerMagic magic;
     InputAction attackAction;
     float attackTimer;
+    float bufferTimer;
     bool hitStopping;
 
     void Awake()
@@ -25,7 +28,7 @@ public class PlayerCombat : MonoBehaviour
         magic = GetComponent<PlayerMagic>();
         attackAction = InputSystem.actions.FindAction("Attack");
 
-        swordSide.OnHit += OnSwordHit;
+        swordSide.OnHit += OnSideHit;
         swordUp.OnHit += OnSwordHit;
         swordDown.OnHit += OnDownHit;
 
@@ -43,9 +46,13 @@ public class PlayerCombat : MonoBehaviour
     void Update()
     {
         attackTimer -= Time.deltaTime;
-        if (!attackAction.WasPressedThisFrame() || attackTimer > 0f || !player.CanAct())
+        bufferTimer -= Time.deltaTime;
+        if (attackAction.WasPressedThisFrame())
+            bufferTimer = attackBufferTime;
+        if (bufferTimer <= 0f || attackTimer > 0f || !player.CanAct())
             return;
 
+        bufferTimer = 0f;
         attackTimer = attackCooldown;
         float look = player.GetLook();
 
@@ -73,6 +80,12 @@ public class PlayerCombat : MonoBehaviour
             magic.AddHeat();
         if (!hitStopping && !PauseMenu.isPaused)
             StartCoroutine(HitStop());
+    }
+
+    void OnSideHit(Health enemy)
+    {
+        player.Recoil(-player.facing * recoilSpeed);
+        OnSwordHit(enemy);
     }
 
     void OnDownHit(Health enemy)

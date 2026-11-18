@@ -160,6 +160,13 @@ public class PlayerController : MonoBehaviour
         squash = new Vector2(0.8f, 1.2f);
     }
 
+    public void Recoil(float speed)
+    {
+        if (isDashing)
+            return;
+        rb.linearVelocity = new Vector2(speed, rb.linearVelocity.y);
+    }
+
     public void PlayAction(string animationName, float duration)
     {
         actionTimer = duration;

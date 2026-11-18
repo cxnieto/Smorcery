@@ -19950,6 +19950,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelExit
   nextScene: 
+  targetPortal: 
+  destination: {fileID: 0}
+  exitOffset: {x: -1.5, y: 0}
   core: {fileID: 4317811186082221420}
   coreRenderer: {fileID: 4039366107943448575}
   runes: {fileID: 1666351169253781610}

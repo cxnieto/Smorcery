@@ -5,6 +5,7 @@ public class CameraFollow : MonoBehaviour
     public Transform target;
     public Vector2 offset = new Vector2(0f, 1.5f);
     public float smoothTime = 0.15f;
+    public float snapDistance = 8f;
 
     Vector3 followPosition;
     Vector3 velocity;
@@ -33,7 +34,13 @@ public class CameraFollow : MonoBehaviour
         if (target != null)
         {
             Vector3 goal = new Vector3(target.position.x + offset.x, target.position.y + offset.y, transform.position.z);
-            followPosition = Vector3.SmoothDamp(followPosition, goal, ref velocity, smoothTime);
+            if (Vector3.Distance(followPosition, goal) > snapDistance)
+            {
+                followPosition = goal;
+                velocity = Vector3.zero;
+            }
+            else
+                followPosition = Vector3.SmoothDamp(followPosition, goal, ref velocity, smoothTime);
         }
 
         Vector3 shake = Vector3.zero;

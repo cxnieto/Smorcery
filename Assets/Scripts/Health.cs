@@ -63,6 +63,16 @@ public class Health : MonoBehaviour
         OnChanged?.Invoke();
     }
 
+    public void Kill()
+    {
+        if (IsDead())
+            return;
+
+        currentHealth = 0;
+        OnChanged?.Invoke();
+        OnDied?.Invoke();
+    }
+
     public void Heal()
     {
         currentHealth = maxHealth;

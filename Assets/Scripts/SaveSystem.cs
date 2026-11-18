@@ -1,33 +1,115 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
+
+[Serializable]
+public class SaveData
+{
+    public string scene = "";
+    public string stash = "";
+    public string entryPortal = "";
+    public List<string> usedPortals = new List<string>();
+}
 
 public static class SaveSystem
 {
+    static SaveData data;
+
+    static string FilePath => Path.Combine(Application.persistentDataPath, "save.json");
+
+    static SaveData Data
+    {
+        get
+        {
+            if (data == null)
+                data = Load();
+            return data;
+        }
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Reset()
+    {
+        data = null;
+    }
+
+    static SaveData Load()
+    {
+        if (!File.Exists(FilePath))
+            return new SaveData();
+
+        try
+        {
+            SaveData loaded = JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath));
+            return loaded ?? new SaveData();
+        }
+        catch (ArgumentException)
+        {
+            return new SaveData();
+        }
+    }
+
+    static void Write()
+    {
+        File.WriteAllText(FilePath, JsonUtility.ToJson(Data, true));
+    }
+
     public static void Save(string scene, string stashId)
     {
-        PlayerPrefs.SetString("scene", scene);
-        PlayerPrefs.SetString("stash", stashId);
-        PlayerPrefs.Save();
+        Data.scene = scene;
+        Data.stash = stashId;
+        Data.entryPortal = "";
+        Write();
         GameEvents.OnGameSaved?.Invoke();
+    }
+
+    public static void SaveEntry(string scene, string portalId)
+    {
+        Data.scene = scene;
+        Data.stash = "";
+        Data.entryPortal = portalId;
+        Write();
+        GameEvents.OnGameSaved?.Invoke();
+    }
+
+    public static void MarkPortalUsed(string portalId)
+    {
+        if (Data.usedPortals.Contains(portalId))
+            return;
+        Data.usedPortals.Add(portalId);
+        Write();
+    }
+
+    public static bool IsPortalUsed(string portalId)
+    {
+        return Data.usedPortals.Contains(portalId);
     }
 
     public static bool HasSave()
     {
-        return PlayerPrefs.GetString("scene", "") != "";
+        return Data.scene != "";
     }
 
     public static string GetScene()
     {
-        return PlayerPrefs.GetString("scene", "");
+        return Data.scene;
     }
 
     public static string GetStash()
     {
-        return PlayerPrefs.GetString("stash", "");
+        return Data.stash;
+    }
+
+    public static string GetEntry()
+    {
+        return Data.entryPortal;
     }
 
     public static void Delete()
     {
-        PlayerPrefs.DeleteKey("scene");
-        PlayerPrefs.DeleteKey("stash");
+        data = new SaveData();
+        if (File.Exists(FilePath))
+            File.Delete(FilePath);
     }
 }

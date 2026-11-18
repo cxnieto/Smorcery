@@ -4,6 +4,9 @@ using UnityEngine.SceneManagement;
 public class LevelExit : MonoBehaviour
 {
     public string nextScene;
+    public string targetPortal;
+    public LevelExit destination;
+    public Vector2 exitOffset = new Vector2(1.5f, 0f);
     public Transform core;
     public SpriteRenderer coreRenderer;
     public SpriteRenderer runes;
@@ -19,22 +22,41 @@ public class LevelExit : MonoBehaviour
     public float openSpeed = 1.5f;
 
     bool open;
+    bool used;
     bool loading;
+    bool waitForExit;
     float power;
+    Collider2D area;
+    Transform waitingPlayer;
+
+    public string Id => SceneManager.GetActiveScene().name + "/" + name;
+
+    void Awake()
+    {
+        area = GetComponent<Collider2D>();
+    }
 
     void OnEnable()
     {
         GameEvents.OnEnemyKilled += OnEnemyKilled;
+        GameEvents.OnEnemySpawned += OnEnemySpawned;
     }
 
     void OnDisable()
     {
         GameEvents.OnEnemyKilled -= OnEnemyKilled;
+        GameEvents.OnEnemySpawned -= OnEnemySpawned;
     }
 
     void Start()
     {
-        if (AliveEnemies() == 0)
+        used = SaveSystem.IsPortalUsed(Id);
+
+        PlayerController player = FindAnyObjectByType<PlayerController>();
+        if (player != null && SaveSystem.GetScene() == SceneManager.GetActiveScene().name && SaveSystem.GetEntry() == Id)
+            Receive(player.transform, false);
+
+        if (used || AliveEnemies() == 0)
         {
             Open(false);
             power = 1f;
@@ -47,6 +69,12 @@ public class LevelExit : MonoBehaviour
     {
         if (!open && AliveEnemies() == 0)
             Open(true);
+    }
+
+    void OnEnemySpawned(GameObject enemy)
+    {
+        if (open && !used)
+            Close();
     }
 
     int AliveEnemies()
@@ -71,6 +99,31 @@ public class LevelExit : MonoBehaviour
         }
     }
 
+    void Close()
+    {
+        open = false;
+        swirl.Stop();
+        sparks.Stop();
+        motes.Play();
+    }
+
+    public void Receive(Transform player, bool announce)
+    {
+        Vector2 position = (Vector2)transform.position + exitOffset;
+        Rigidbody2D body = player.GetComponent<Rigidbody2D>();
+        body.position = position;
+        body.linearVelocity = Vector2.zero;
+        player.position = position;
+
+        waitForExit = true;
+        waitingPlayer = player;
+        if (announce)
+        {
+            burst.Play();
+            GameEvents.OnCameraShake?.Invoke(0.15f, 0.2f);
+        }
+    }
+
     void Update()
     {
         power = Mathf.MoveTowards(power, open ? 1f : 0f, Time.deltaTime * openSpeed);
@@ -89,13 +142,36 @@ public class LevelExit : MonoBehaviour
         glow.color = glowColor;
     }
 
+    void FixedUpdate()
+    {
+        if (waitForExit && !area.bounds.Contains(waitingPlayer.position))
+            waitForExit = false;
+    }
+
     void OnTriggerStay2D(Collider2D other)
     {
-        if (!open || loading || other.isTrigger || other.GetComponentInParent<PlayerController>() == null)
+        if (!open || loading || waitForExit || other.isTrigger)
+            return;
+
+        PlayerController player = other.GetComponentInParent<PlayerController>();
+        if (player == null)
+            return;
+
+        used = true;
+        SaveSystem.MarkPortalUsed(Id);
+        GameEvents.OnPortalUsed?.Invoke(this);
+
+        if (destination != null)
+        {
+            destination.Receive(player.transform, true);
+            return;
+        }
+
+        if (nextScene == "")
             return;
 
         loading = true;
-        SaveSystem.Save(nextScene, "");
+        SaveSystem.SaveEntry(nextScene, targetPortal == "" ? "" : nextScene + "/" + targetPortal);
         SceneManager.LoadScene(nextScene);
     }
 }
