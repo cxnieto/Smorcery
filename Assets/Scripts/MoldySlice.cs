@@ -118,7 +118,7 @@ public class MoldySlice : MonoBehaviour
             return;
 
         if (state == State.Spit) animator.CrossFadeInFixedTime("Spit", 0.05f);
-        else if (state == State.Hurt) animator.CrossFadeInFixedTime("Hurt", 0.05f);
+        else if (state == State.Hurt) animator.Play("Hurt", 0, 0f);
         else animator.CrossFadeInFixedTime("Idle", 0.05f);
     }
 

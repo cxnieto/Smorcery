@@ -139,6 +139,7 @@ GameObject:
   - component: {fileID: 7904636371507071059}
   - component: {fileID: 7530461502357477621}
   - component: {fileID: 6938541328959793049}
+  - component: {fileID: 6542736136886127255}
   m_Layer: 8
   m_Name: MoldySlice
   m_TagString: Untagged
@@ -292,7 +293,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitFlash
   visual: {fileID: 4832259404580235908}
-  flashColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  flashColor: {r: 1, g: 0.95, b: 0.9, a: 1}
   flashTime: 0.1
 --- !u!1 &8162545049995541599
 GameObject:
@@ -452,3 +453,15 @@ Animator:
   m_CorrespondingSourceObject: {fileID: 6380889928438365106, guid: 78353a56ece6de8488fc07d22a94f918, type: 3}
   m_PrefabInstance: {fileID: 8762941437940905243}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6542736136886127255
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7974947720588103831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35838b76fc414b58ada91f1f6d4c2fe6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoomEnemy

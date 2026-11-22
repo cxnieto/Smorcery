@@ -119,7 +119,7 @@ public class GummyBear : MonoBehaviour
         if (state == State.Patrol) animator.CrossFadeInFixedTime("Walk", 0.05f);
         else if (state == State.Alert) animator.CrossFadeInFixedTime("Alert", 0.05f);
         else if (state == State.Leap) animator.CrossFadeInFixedTime("Leap", 0.05f);
-        else if (state == State.Hurt) animator.CrossFadeInFixedTime("Hurt", 0.05f);
+        else if (state == State.Hurt) animator.Play("Hurt", 0, 0f);
         else animator.CrossFadeInFixedTime("Idle", 0.05f);
     }
 

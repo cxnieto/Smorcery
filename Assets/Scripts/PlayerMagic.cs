@@ -15,21 +15,26 @@ public class PlayerMagic : MonoBehaviour
     public int baseDamage = 2;
     public int maxBurn = 3;
     public float burnCoolTime = 8f;
+    public float chargeRate = 30f;
 
     [HideInInspector] public float heat;
     [HideInInspector] public int burn;
 
     PlayerController player;
+    PlayerBody body;
     Health health;
     InputAction magicAction;
+    InputAction chargeAction;
     float castTimer;
     float coolTimer;
 
     void Awake()
     {
         player = GetComponent<PlayerController>();
+        body = GetComponent<PlayerBody>();
         health = GetComponent<Health>();
         magicAction = InputSystem.actions.FindAction("Magic");
+        chargeAction = InputSystem.actions.FindAction("Charge");
     }
 
     void Start()
@@ -53,8 +58,29 @@ public class PlayerMagic : MonoBehaviour
             }
         }
 
+        bool canCharge = chargeAction.IsPressed() && body.IsWhole && player.isGrounded && player.CanAct() && castTimer <= 0f && heat < maxHeat;
+        if (canCharge)
+        {
+            heat = Mathf.Min(heat + chargeRate * Time.deltaTime, maxHeat);
+            UpdateHeat();
+        }
+        player.isCharging = canCharge;
+
         if (magicAction.WasPressedThisFrame() && castTimer <= 0f && heat >= castCost && player.CanAct())
             StartCoroutine(Cast());
+    }
+
+    public void StopCharging()
+    {
+        player.isCharging = false;
+    }
+
+    public void ClearCharges()
+    {
+        heat = 0f;
+        burn = 0;
+        UpdateHeat();
+        UpdateBurn();
     }
 
     IEnumerator Cast()

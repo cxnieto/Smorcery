@@ -9,7 +9,10 @@ public class SaveData
     public string scene = "";
     public string stash = "";
     public string entryPortal = "";
+    public bool arrivalWaveDone;
     public List<string> usedPortals = new List<string>();
+    public List<string> usedStashes = new List<string>();
+    public List<string> defeated = new List<string>();
 }
 
 public static class SaveSystem
@@ -55,6 +58,14 @@ public static class SaveSystem
         File.WriteAllText(FilePath, JsonUtility.ToJson(Data, true));
     }
 
+    static void Add(List<string> list, string id)
+    {
+        if (list.Contains(id))
+            return;
+        list.Add(id);
+        Write();
+    }
+
     public static void Save(string scene, string stashId)
     {
         Data.scene = scene;
@@ -69,21 +80,26 @@ public static class SaveSystem
         Data.scene = scene;
         Data.stash = "";
         Data.entryPortal = portalId;
+        Data.arrivalWaveDone = false;
+        Data.defeated.Clear();
         Write();
         GameEvents.OnGameSaved?.Invoke();
     }
 
-    public static void MarkPortalUsed(string portalId)
-    {
-        if (Data.usedPortals.Contains(portalId))
-            return;
-        Data.usedPortals.Add(portalId);
-        Write();
-    }
+    public static void MarkPortalUsed(string portalId) => Add(Data.usedPortals, portalId);
+    public static bool IsPortalUsed(string portalId) => Data.usedPortals.Contains(portalId);
+    public static void MarkStashUsed(string stashId) => Add(Data.usedStashes, stashId);
+    public static bool IsStashUsed(string stashId) => Data.usedStashes.Contains(stashId);
+    public static void MarkDefeated(string enemyId) => Add(Data.defeated, enemyId);
+    public static bool IsDefeated(string enemyId) => Data.defeated.Contains(enemyId);
 
-    public static bool IsPortalUsed(string portalId)
+    public static bool TakeArrivalWave()
     {
-        return Data.usedPortals.Contains(portalId);
+        if (Data.arrivalWaveDone)
+            return false;
+        Data.arrivalWaveDone = true;
+        Write();
+        return true;
     }
 
     public static bool HasSave()

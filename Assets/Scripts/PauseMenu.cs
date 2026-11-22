@@ -14,6 +14,7 @@ public class PauseMenu : MonoBehaviour
 
     void Awake()
     {
+        isPaused = false;
         playerMap = InputSystem.actions.FindActionMap("Player");
         pauseAction = InputSystem.actions.FindAction("Pause");
         pausePanel.SetActive(false);

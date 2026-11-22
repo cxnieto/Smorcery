@@ -8,7 +8,7 @@ public class PlayerController : MonoBehaviour
     public float moveSpeed = 7f;
     public float acceleration = 80f;
     public float jumpForce = 15f;
-    public float jumpCutMultiplier = 0.5f;
+    public float doubleJumpForce = 13f;
     public float fallGravityMultiplier = 1.6f;
     public float maxFallSpeed = 20f;
     public float coyoteTime = 0.1f;
@@ -18,6 +18,7 @@ public class PlayerController : MonoBehaviour
     public float dashCooldown = 0.6f;
     public Vector2 knockback = new Vector2(6f, 6f);
     public float hurtTime = 0.2f;
+    public float deathTime = 1.2f;
     public Transform visual;
     public Animator animator;
     public LayerMask groundLayers;
@@ -25,9 +26,11 @@ public class PlayerController : MonoBehaviour
     [HideInInspector] public int facing = 1;
     [HideInInspector] public bool isGrounded;
     [HideInInspector] public bool isDashing;
+    [HideInInspector] public bool isCharging;
 
     Rigidbody2D rb;
     Health health;
+    PlayerBody body;
     InputAction moveAction;
     InputAction lookAction;
     InputAction jumpAction;
@@ -40,6 +43,8 @@ public class PlayerController : MonoBehaviour
     float actionTimer;
     float lastFallSpeed;
     bool canAirDash = true;
+    bool canDoubleJump = true;
+    bool doubleJumpQueued;
     Vector2 squash = Vector2.one;
     string currentAnimation;
 
@@ -47,6 +52,7 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         health = GetComponent<Health>();
+        body = GetComponent<PlayerBody>();
         gravity = rb.gravityScale;
 
         moveAction = InputSystem.actions.FindAction("Move");
@@ -57,6 +63,7 @@ public class PlayerController : MonoBehaviour
 
     void OnEnable()
     {
+        InputSystem.actions.FindActionMap("Player").Enable();
         health.OnDamaged += TakeHit;
         health.OnChanged += UpdateHealth;
         health.OnDied += Die;
@@ -86,12 +93,14 @@ public class PlayerController : MonoBehaviour
         actionTimer -= Time.deltaTime;
 
         if (jumpAction.WasPressedThisFrame())
-            jumpBufferTimer = jumpBufferTime;
+        {
+            if (!isGrounded && coyoteTimer <= 0f && canDoubleJump && IsWhole() && CanAct())
+                doubleJumpQueued = true;
+            else
+                jumpBufferTimer = jumpBufferTime;
+        }
 
-        if (jumpAction.WasReleasedThisFrame() && rb.linearVelocity.y > 0f && !isDashing)
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * jumpCutMultiplier);
-
-        if (dashAction.WasPressedThisFrame() && CanAct() && dashCooldownTimer <= 0f && (isGrounded || canAirDash))
+        if (dashAction.WasPressedThisFrame() && CanAct() && IsWhole() && dashCooldownTimer <= 0f && (isGrounded || canAirDash))
             StartCoroutine(Dash());
 
         squash = Vector2.MoveTowards(squash, Vector2.one, 3f * Time.deltaTime);
@@ -103,12 +112,16 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (health.IsDead())
+            return;
+
         bool wasGrounded = isGrounded;
         isGrounded = Physics2D.OverlapBox(rb.position, new Vector2(0.5f, 0.1f), 0f, groundLayers);
         if (isGrounded)
         {
             coyoteTimer = coyoteTime;
             canAirDash = true;
+            canDoubleJump = true;
             if (!wasGrounded && lastFallSpeed < -6f)
                 squash = new Vector2(1.25f, 0.8f);
         }
@@ -119,7 +132,7 @@ public class PlayerController : MonoBehaviour
         Vector2 velocity = rb.linearVelocity;
         if (CanAct())
         {
-            float input = moveAction.ReadValue<float>();
+            float input = isCharging ? 0f : moveAction.ReadValue<float>();
             velocity.x = Mathf.MoveTowards(velocity.x, input * moveSpeed, acceleration * Time.fixedDeltaTime);
             if (input > 0.1f) facing = 1;
             if (input < -0.1f) facing = -1;
@@ -131,7 +144,16 @@ public class PlayerController : MonoBehaviour
                 coyoteTimer = 0f;
                 squash = new Vector2(0.75f, 1.25f);
             }
+            else if (doubleJumpQueued)
+            {
+                velocity.y = doubleJumpForce;
+                jumpBufferTimer = 0f;
+                canDoubleJump = false;
+                squash = new Vector2(0.7f, 1.3f);
+                body.Split();
+            }
         }
+        doubleJumpQueued = false;
 
         if (velocity.y < -maxFallSpeed)
             velocity.y = -maxFallSpeed;
@@ -139,6 +161,11 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = velocity;
         rb.gravityScale = velocity.y < 0f ? gravity * fallGravityMultiplier : gravity;
         lastFallSpeed = velocity.y;
+    }
+
+    bool IsWhole()
+    {
+        return body == null || body.IsWhole;
     }
 
     public bool CanAct()
@@ -170,8 +197,9 @@ public class PlayerController : MonoBehaviour
     public void PlayAction(string animationName, float duration)
     {
         actionTimer = duration;
-        currentAnimation = "";
-        PlayAnimation(animationName);
+        currentAnimation = animationName;
+        if (animator != null)
+            animator.Play(animationName, 0, 0f);
     }
 
     IEnumerator Dash()
@@ -202,6 +230,7 @@ public class PlayerController : MonoBehaviour
     {
         if (hurtTimer > 0f) return "Hurt";
         if (isDashing) return "Dash";
+        if (isCharging) return "Cast";
         if (!isGrounded)
         {
             if (rb.linearVelocity.y > 0f) return "Jump";
@@ -235,14 +264,40 @@ public class PlayerController : MonoBehaviour
 
     void Die()
     {
+        StopAllCoroutines();
+        isDashing = false;
+        isCharging = false;
+        health.invulnerable = false;
         GameEvents.OnPlayerDied?.Invoke();
-        PlayAnimation("Hurt");
-        StartCoroutine(Restart());
+        GameEvents.OnCameraShake?.Invoke(0.35f, 0.3f);
+        StartCoroutine(DeathAnimation());
     }
 
-    IEnumerator Restart()
+    IEnumerator DeathAnimation()
     {
-        yield return new WaitForSeconds(1f);
+        if (animator != null)
+            animator.Play("Death", 0, 0f);
+
+        rb.gravityScale = gravity;
+        rb.linearVelocity = new Vector2(-facing * 3f, 8f);
+
+        SpriteRenderer[] renderers = visual.GetComponentsInChildren<SpriteRenderer>();
+        float time = 0f;
+        while (time < deathTime)
+        {
+            time += Time.deltaTime;
+            float t = time / deathTime;
+            visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, 90f * facing, Mathf.Clamp01(t * 3f)));
+            visual.localScale = new Vector3(facing, Mathf.Lerp(1f, 0.85f, t), 1f);
+            foreach (SpriteRenderer sr in renderers)
+            {
+                Color color = sr.color;
+                color.a = Mathf.Min(color.a, 1f - Mathf.Clamp01((t - 0.5f) * 2f));
+                sr.color = color;
+            }
+            yield return null;
+        }
+
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }

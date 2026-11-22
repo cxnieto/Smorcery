@@ -163,6 +163,8 @@ public class LevelExit : MonoBehaviour
 
         if (destination != null)
         {
+            destination.used = true;
+            SaveSystem.MarkPortalUsed(destination.Id);
             destination.Receive(player.transform, true);
             return;
         }

@@ -29,6 +29,9 @@ public class TrashKing : MonoBehaviour
     public GameObject contactDamage;
     public Transform visual;
     public Animator animator;
+    public SpriteRenderer bagRenderer;
+    public Sprite tornBag;
+    public GameObject core;
     public LayerMask groundLayers;
 
     State state;
@@ -65,11 +68,25 @@ public class TrashKing : MonoBehaviour
     {
         PlayerController player = FindAnyObjectByType<PlayerController>();
         if (player != null)
+        {
             target = player.transform;
+            PrepareChallenger(player);
+        }
 
         slamHitbox.gameObject.SetActive(false);
         health.invulnerable = true;
         ChangeState(State.Sleep);
+    }
+
+    void PrepareChallenger(PlayerController player)
+    {
+        PlayerBody body = player.GetComponent<PlayerBody>();
+        if (body != null)
+            body.Rejoin();
+        PlayerMagic magic = player.GetComponent<PlayerMagic>();
+        if (magic != null)
+            magic.ClearCharges();
+        player.GetComponent<Health>().Heal();
     }
 
     void Update()
@@ -241,6 +258,8 @@ public class TrashKing : MonoBehaviour
         phaseTwo = true;
         StopAllCoroutines();
         slamHitbox.gameObject.SetActive(false);
+        bagRenderer.sprite = tornBag;
+        core.SetActive(true);
         GameEvents.OnCameraShake?.Invoke(0.3f, 0.5f);
         ChangeState(State.Roar);
     }

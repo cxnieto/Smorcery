@@ -2,22 +2,24 @@ using UnityEngine;
 
 public class HitFlash : MonoBehaviour
 {
+    static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
+    static readonly int FlashAmountId = Shader.PropertyToID("_FlashAmount");
+
     public Transform visual;
     public Color flashColor = new Color(1f, 0.3f, 0.3f);
     public float flashTime = 0.1f;
 
     Health health;
     SpriteRenderer[] renderers;
-    Color[] colors;
+    MaterialPropertyBlock block;
     float flashTimer;
+    float lastAmount = -1f;
 
     void Awake()
     {
         health = GetComponent<Health>();
         renderers = visual.GetComponentsInChildren<SpriteRenderer>(true);
-        colors = new Color[renderers.Length];
-        for (int i = 0; i < renderers.Length; i++)
-            colors[i] = renderers[i].color;
+        block = new MaterialPropertyBlock();
     }
 
     void OnEnable()
@@ -38,15 +40,19 @@ public class HitFlash : MonoBehaviour
     void LateUpdate()
     {
         flashTimer -= Time.deltaTime;
-        bool flashing = flashTimer > 0f;
-        bool hide = !flashing && !health.IsDead() && health.IsBlinking() && Time.time * 15f % 1f < 0.5f;
+        float amount = flashTimer > 0f ? 0.85f : 0f;
+        bool hide = amount == 0f && !health.IsDead() && health.IsBlinking() && Time.time * 15f % 1f < 0.5f;
 
-        for (int i = 0; i < renderers.Length; i++)
+        foreach (SpriteRenderer sr in renderers)
         {
-            Color color = flashing ? flashColor : colors[i];
-            color.a = renderers[i].color.a;
-            renderers[i].color = color;
-            renderers[i].enabled = !hide;
+            sr.enabled = !hide;
+            if (amount == lastAmount)
+                continue;
+            sr.GetPropertyBlock(block);
+            block.SetColor(FlashColorId, flashColor);
+            block.SetFloat(FlashAmountId, amount);
+            sr.SetPropertyBlock(block);
         }
+        lastAmount = amount;
     }
 }

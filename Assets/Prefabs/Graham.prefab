@@ -4951,10 +4951,10 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -237182540
   m_SortingLayer: 4
-  m_SortingOrder: 0
+  m_SortingOrder: 20
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 789337ae934c3374eb49c02bdcb7df21, type: 3}
-  m_Color: {r: 1, g: 0.85, b: 0.45, a: 0.35}
+  m_Sprite: {fileID: 21300000, guid: 820b2bb8d54f4840a64d4940e2af04c8, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.9}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -5104,10 +5104,10 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -237182540
   m_SortingLayer: 4
-  m_SortingOrder: 0
+  m_SortingOrder: 20
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 789337ae934c3374eb49c02bdcb7df21, type: 3}
-  m_Color: {r: 1, g: 0.85, b: 0.45, a: 0.35}
+  m_Sprite: {fileID: 21300000, guid: bcf8522badcd40fb85555cfbc53ba057, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.9}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -5376,6 +5376,7 @@ GameObject:
   - component: {fileID: 466306339920005033}
   - component: {fileID: 8846466409283231620}
   - component: {fileID: 2456167851572945795}
+  - component: {fileID: 5360470806160980852}
   m_Layer: 7
   m_Name: Graham
   m_TagString: Untagged
@@ -5497,7 +5498,7 @@ MonoBehaviour:
   moveSpeed: 7
   acceleration: 80
   jumpForce: 15
-  jumpCutMultiplier: 0.5
+  doubleJumpForce: 13
   fallGravityMultiplier: 1.6
   maxFallSpeed: 20
   coyoteTime: 0.1
@@ -5507,6 +5508,7 @@ MonoBehaviour:
   dashCooldown: 0.6
   knockback: {x: 6, y: 6}
   hurtTime: 0.2
+  deathTime: 1.2
   visual: {fileID: 6788969586763708162}
   animator: {fileID: 2071243917250280556}
   groundLayers:
@@ -5515,6 +5517,7 @@ MonoBehaviour:
   facing: 1
   isGrounded: 0
   isDashing: 0
+  isCharging: 0
 --- !u!114 &5096169899916135671
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5587,6 +5590,7 @@ MonoBehaviour:
   baseDamage: 2
   maxBurn: 3
   burnCoolTime: 8
+  chargeRate: 30
   heat: 0
   burn: 0
 --- !u!114 &2456167851572945795
@@ -5719,10 +5723,10 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -237182540
   m_SortingLayer: 4
-  m_SortingOrder: 0
+  m_SortingOrder: 20
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 789337ae934c3374eb49c02bdcb7df21, type: 3}
-  m_Color: {r: 1, g: 0.85, b: 0.45, a: 0.35}
+  m_Sprite: {fileID: 21300000, guid: b96d89bf171041d9bd5df7ad7057fbbc, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.9}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -5960,3 +5964,21 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5505544638844018157, guid: c63b65d6df622c148b566b1110ebed15, type: 3}
   m_PrefabInstance: {fileID: 2731390856884452183}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5360470806160980852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6557741189251283131}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17857473411f41cfb8c47ce25a9a2f26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBody
+  halfPrefab: {fileID: 8034217084369449005, guid: 55a18b58d23a498ab1d25a496bf21cf0, type: 3}
+  legNames:
+  - leg_back
+  - leg_front
+  dropOffset: {x: 0, y: 0.2}
+  legHeight: 0.29

@@ -901,6 +901,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Minimap
   target: {fileID: 0}
+  panel: {fileID: 4323350721299254839}
+  view: {fileID: 8029485950245114582}
+  margin: 60
+  padding: 2
 --- !u!1 &2871000888633760101
 GameObject:
   m_ObjectHideFlags: 0

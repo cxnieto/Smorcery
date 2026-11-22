@@ -14,6 +14,7 @@ public class PlayerCombat : MonoBehaviour
     public float hitStopTime = 0.05f;
     public float attackBufferTime = 0.15f;
     public float recoilSpeed = 5f;
+    public float lungeSpeed = 9f;
 
     PlayerController player;
     PlayerMagic magic;
@@ -61,7 +62,11 @@ public class PlayerCombat : MonoBehaviour
         else if (look < -0.5f && !player.isGrounded)
             StartCoroutine(Swing(swordDown, "AttackDown"));
         else
+        {
+            if (player.isGrounded)
+                player.Recoil(player.facing * lungeSpeed);
             StartCoroutine(Swing(swordSide, "AttackSide"));
+        }
     }
 
     IEnumerator Swing(Hitbox sword, string animationName)

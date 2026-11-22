@@ -24,7 +24,7 @@ public class EnemySpawner : MonoBehaviour
 
     void Start()
     {
-        if (spawnOnArrival && SaveSystem.GetScene() == SceneManager.GetActiveScene().name && SaveSystem.GetStash() == "")
+        if (spawnOnArrival && SaveSystem.GetScene() == SceneManager.GetActiveScene().name && SaveSystem.GetStash() == "" && SaveSystem.TakeArrivalWave())
             Spawn();
     }
 
@@ -43,7 +43,7 @@ public class EnemySpawner : MonoBehaviour
         {
             Transform point = spawnPoints[(start + i) % spawnPoints.Length];
             GameObject prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
-            GameObject enemy = Instantiate(prefab, point.position, Quaternion.identity);
+            GameObject enemy = Instantiate(prefab, point.position, Quaternion.identity, transform);
             alive.Add(enemy);
             GameEvents.OnEnemySpawned?.Invoke(enemy);
         }

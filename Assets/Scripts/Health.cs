@@ -73,6 +73,15 @@ public class Health : MonoBehaviour
         OnDied?.Invoke();
     }
 
+    public void SetHealth(int value)
+    {
+        if (IsDead())
+            return;
+
+        currentHealth = Mathf.Clamp(value, 1, maxHealth);
+        OnChanged?.Invoke();
+    }
+
     public void Heal()
     {
         currentHealth = maxHealth;
