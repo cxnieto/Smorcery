@@ -13,6 +13,8 @@ public class SaveData
     public List<string> usedPortals = new List<string>();
     public List<string> usedStashes = new List<string>();
     public List<string> defeated = new List<string>();
+    public List<string> discoveredPortals = new List<string>();
+    public List<string> revealedRooms = new List<string>();
 }
 
 public static class SaveSystem
@@ -88,6 +90,10 @@ public static class SaveSystem
 
     public static void MarkPortalUsed(string portalId) => Add(Data.usedPortals, portalId);
     public static bool IsPortalUsed(string portalId) => Data.usedPortals.Contains(portalId);
+    public static void MarkPortalDiscovered(string portalId) => Add(Data.discoveredPortals, portalId);
+    public static bool IsPortalDiscovered(string portalId) => Data.discoveredPortals.Contains(portalId);
+    public static void RevealRoom(string roomId) => Add(Data.revealedRooms, roomId);
+    public static bool IsRoomRevealed(string roomId) => Data.revealedRooms.Contains(roomId);
     public static void MarkStashUsed(string stashId) => Add(Data.usedStashes, stashId);
     public static bool IsStashUsed(string stashId) => Data.usedStashes.Contains(stashId);
     public static void MarkDefeated(string enemyId) => Add(Data.defeated, enemyId);
@@ -100,11 +106,6 @@ public static class SaveSystem
         Data.arrivalWaveDone = true;
         Write();
         return true;
-    }
-
-    public static bool HasSave()
-    {
-        return Data.scene != "";
     }
 
     public static string GetScene()

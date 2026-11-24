@@ -1,11 +1,15 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class TrashKing : MonoBehaviour
 {
     enum State { Sleep, Roar, Idle, Leap, Slam, Toss, Charge, Dead }
 
     public string bossName = "Rey Basura";
+    public string endingScene = "Ending";
+    public GameObject gate;
+    public float endingDelay = 1.5f;
     public float wakeRange = 9f;
     public float roarTime = 1.2f;
     public float idleTime = 1.2f;
@@ -68,25 +72,11 @@ public class TrashKing : MonoBehaviour
     {
         PlayerController player = FindAnyObjectByType<PlayerController>();
         if (player != null)
-        {
             target = player.transform;
-            PrepareChallenger(player);
-        }
 
         slamHitbox.gameObject.SetActive(false);
         health.invulnerable = true;
         ChangeState(State.Sleep);
-    }
-
-    void PrepareChallenger(PlayerController player)
-    {
-        PlayerBody body = player.GetComponent<PlayerBody>();
-        if (body != null)
-            body.Rejoin();
-        PlayerMagic magic = player.GetComponent<PlayerMagic>();
-        if (magic != null)
-            magic.ClearCharges();
-        player.GetComponent<Health>().Heal();
     }
 
     void Update()
@@ -108,6 +98,9 @@ public class TrashKing : MonoBehaviour
             velocity.x = 0f;
             if (Vector2.Distance(rb.position, target.position) <= wakeRange)
             {
+                gate.SetActive(true);
+                AudioManager.Play(Sfx.BossWake);
+                AudioManager.SetMusic(Music.Boss);
                 OnHealthChanged();
                 GameEvents.OnCameraShake?.Invoke(0.3f, 0.6f);
                 ChangeState(State.Roar);
@@ -309,6 +302,8 @@ public class TrashKing : MonoBehaviour
             visual.localScale = Vector3.Lerp(start, end, time);
             yield return null;
         }
-        Destroy(gameObject);
+        yield return new WaitForSeconds(endingDelay);
+        RunState.Save(target.GetComponent<PlayerController>());
+        SceneManager.LoadScene(endingScene);
     }
 }

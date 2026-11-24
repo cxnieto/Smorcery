@@ -25,7 +25,8 @@ public class HintView : MonoBehaviour
 
     void Update()
     {
-        SetAlpha(Mathf.MoveTowards(hintText.color.a, targetAlpha, fadeSpeed * Time.unscaledDeltaTime));
+        float target = PauseMenu.isPaused ? 0f : targetAlpha;
+        SetAlpha(Mathf.MoveTowards(hintText.color.a, target, fadeSpeed * Time.unscaledDeltaTime));
     }
 
     void Show(string text)

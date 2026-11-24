@@ -6,32 +6,23 @@ public class EnemySpawner : MonoBehaviour
 {
     public GameObject[] enemyPrefabs;
     public Transform[] spawnPoints;
+    public LevelExit[] arrivalPortals;
     public int perWave = 3;
     public int maxAlive = 8;
-    public bool spawnOnArrival = true;
 
     List<GameObject> alive = new List<GameObject>();
 
-    void OnEnable()
-    {
-        GameEvents.OnPortalUsed += OnPortalUsed;
-    }
-
-    void OnDisable()
-    {
-        GameEvents.OnPortalUsed -= OnPortalUsed;
-    }
-
     void Start()
     {
-        if (spawnOnArrival && SaveSystem.GetScene() == SceneManager.GetActiveScene().name && SaveSystem.GetStash() == "" && SaveSystem.TakeArrivalWave())
-            Spawn();
-    }
+        if (SaveSystem.GetScene() != SceneManager.GetActiveScene().name || SaveSystem.GetStash() != "")
+            return;
 
-    void OnPortalUsed(LevelExit portal)
-    {
-        if (portal.destination != null)
-            Spawn();
+        foreach (LevelExit portal in arrivalPortals)
+            if (portal.Id == SaveSystem.GetEntry() && SaveSystem.TakeArrivalWave())
+            {
+                Spawn();
+                return;
+            }
     }
 
     public void Spawn()

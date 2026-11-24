@@ -58,8 +58,8 @@ public class PlayerMagic : MonoBehaviour
             }
         }
 
-        bool canCharge = chargeAction.IsPressed() && body.IsWhole && player.isGrounded && player.CanAct() && castTimer <= 0f && heat < maxHeat;
-        if (canCharge)
+        bool canCharge = chargeAction.IsPressed() && body.IsWhole && (player.isGrounded || player.isCharging) && player.CanAct() && castTimer <= 0f;
+        if (canCharge && heat < maxHeat)
         {
             heat = Mathf.Min(heat + chargeRate * Time.deltaTime, maxHeat);
             UpdateHeat();
@@ -75,10 +75,11 @@ public class PlayerMagic : MonoBehaviour
         player.isCharging = false;
     }
 
-    public void ClearCharges()
+    public void SetState(float newHeat, int newBurn)
     {
-        heat = 0f;
-        burn = 0;
+        heat = Mathf.Clamp(newHeat, 0f, maxHeat);
+        burn = Mathf.Clamp(newBurn, 0, maxBurn);
+        coolTimer = burnCoolTime;
         UpdateHeat();
         UpdateBurn();
     }
@@ -106,6 +107,7 @@ public class PlayerMagic : MonoBehaviour
 
         Vector3 position = transform.position + new Vector3(castOffset.x * direction, castOffset.y, 0f);
         MagicBolt bolt = Instantiate(boltPrefab, position, Quaternion.identity);
+        AudioManager.Play(Sfx.Fire);
         bolt.Launch(direction, damage, size);
         GameEvents.OnCameraShake?.Invoke(0.08f + burn * 0.04f, 0.1f);
     }

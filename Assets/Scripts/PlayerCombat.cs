@@ -72,6 +72,7 @@ public class PlayerCombat : MonoBehaviour
     IEnumerator Swing(Hitbox sword, string animationName)
     {
         player.PlayAction(animationName, attackCooldown);
+        AudioManager.Play(Sfx.Sword);
         swordPivot.localScale = new Vector3(player.facing, 1f, 1f);
         sword.gameObject.SetActive(true);
         yield return new WaitForSeconds(attackTime);
@@ -81,6 +82,8 @@ public class PlayerCombat : MonoBehaviour
     void OnSwordHit(Health enemy)
     {
         GameEvents.OnCameraShake?.Invoke(0.1f, 0.08f);
+        AudioManager.Play(Sfx.Hit);
+        GameEvents.OnPlayerDealtDamage?.Invoke(swordSide.damage);
         if (magic != null)
             magic.AddHeat();
         if (!hitStopping && !PauseMenu.isPaused)

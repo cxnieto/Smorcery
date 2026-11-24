@@ -9,6 +9,9 @@ public class Minimap : MonoBehaviour
     public RawImage view;
     public float margin = 60f;
     public float padding = 2f;
+    public float openSize = 14f;
+    public float minSize = 6f;
+    public float zoomStep = 0.15f;
 
     Camera cam;
     InputActionMap playerMap;
@@ -16,7 +19,12 @@ public class Minimap : MonoBehaviour
     RenderTexture smallTexture;
     RenderTexture bigTexture;
     float smallSize;
+    int labelMask;
     Vector2 anchorMin, anchorMax, anchoredPosition, sizeDelta, pivot;
+    Bounds bounds;
+    float maxSize;
+    float aspect;
+    float viewHeight;
     bool open;
 
     void Awake()
@@ -26,6 +34,7 @@ public class Minimap : MonoBehaviour
         mapAction = InputSystem.actions.FindAction("Map");
         smallTexture = cam.targetTexture;
         smallSize = cam.orthographicSize;
+        labelMask = LayerMask.GetMask("MapLabel");
     }
 
     void Update()
@@ -37,6 +46,32 @@ public class Minimap : MonoBehaviour
             else
                 Open();
         }
+        else if (open)
+            Navigate();
+    }
+
+    void Navigate()
+    {
+        Mouse mouse = Mouse.current;
+        if (mouse == null)
+            return;
+
+        float scroll = mouse.scroll.ReadValue().y;
+        if (scroll != 0f)
+            cam.orthographicSize = Mathf.Clamp(cam.orthographicSize * (scroll > 0f ? 1f - zoomStep : 1f + zoomStep), minSize, maxSize);
+        if (mouse.leftButton.isPressed)
+            transform.position -= (Vector3)(mouse.delta.ReadValue() * (2f * cam.orthographicSize / viewHeight));
+        Clamp();
+    }
+
+    void Clamp()
+    {
+        float halfHeight = cam.orthographicSize;
+        float halfWidth = halfHeight * aspect;
+        Vector3 position = transform.position;
+        position.x = halfWidth >= bounds.extents.x ? bounds.center.x : Mathf.Clamp(position.x, bounds.min.x + halfWidth, bounds.max.x - halfWidth);
+        position.y = halfHeight >= bounds.extents.y ? bounds.center.y : Mathf.Clamp(position.y, bounds.min.y + halfHeight, bounds.max.y - halfHeight);
+        transform.position = position;
     }
 
     void LateUpdate()
@@ -68,11 +103,17 @@ public class Minimap : MonoBehaviour
         bigTexture = new RenderTexture(Mathf.Max(64, (int)size.x), Mathf.Max(64, (int)size.y), 16);
         cam.targetTexture = bigTexture;
         view.texture = bigTexture;
+        cam.cullingMask |= labelMask;
 
-        Bounds bounds = LevelBounds();
-        transform.position = new Vector3(bounds.center.x, bounds.center.y, transform.position.z);
-        float aspect = size.x / size.y;
-        cam.orthographicSize = Mathf.Max(bounds.extents.y, bounds.extents.x / aspect) + padding;
+        bounds = LevelBounds();
+        bounds.Expand(padding * 2f);
+        aspect = size.x / size.y;
+        viewHeight = size.y;
+        maxSize = Mathf.Max(bounds.extents.y, bounds.extents.x / aspect);
+        cam.orthographicSize = Mathf.Clamp(openSize, minSize, maxSize);
+        if (target != null)
+            transform.position = new Vector3(target.position.x, target.position.y, transform.position.z);
+        Clamp();
 
         Time.timeScale = 0f;
         PauseMenu.isPaused = true;
@@ -91,6 +132,7 @@ public class Minimap : MonoBehaviour
 
         cam.targetTexture = smallTexture;
         view.texture = smallTexture;
+        cam.cullingMask &= ~labelMask;
         cam.orthographicSize = smallSize;
 
         Time.timeScale = 1f;

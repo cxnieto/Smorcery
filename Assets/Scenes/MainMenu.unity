@@ -10729,7 +10729,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
   continueButton: {fileID: 840910884}
-  firstLevel: Level01_Pantry
+  firstLevel: World
 --- !u!114 &1615285234
 MonoBehaviour:
   m_ObjectHideFlags: 0

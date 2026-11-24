@@ -35,6 +35,7 @@ public class MagicBolt : MonoBehaviour
     void OnHit(Health target)
     {
         hits++;
+        GameEvents.OnPlayerDealtDamage?.Invoke(hitbox.damage);
         GameEvents.OnCameraShake?.Invoke(0.12f, 0.08f);
         if (hits >= maxHits)
             Destroy(gameObject);

@@ -1,12 +1,14 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class LevelExit : MonoBehaviour
 {
-    public string nextScene;
-    public string targetPortal;
     public LevelExit destination;
+    public Transform zone;
     public Vector2 exitOffset = new Vector2(1.5f, 0f);
+    [TextArea] public string message = "{Interact} para cruzar el portal";
+    [TextArea] public string lockedMessage = "Portal sin pareja: encuentra el otro portal a pie";
     public Transform core;
     public SpriteRenderer coreRenderer;
     public SpriteRenderer runes;
@@ -23,17 +25,20 @@ public class LevelExit : MonoBehaviour
 
     bool open;
     bool used;
-    bool loading;
-    bool waitForExit;
+    bool crossing;
+    bool playerInside;
     float power;
-    Collider2D area;
-    Transform waitingPlayer;
+    InputAction interactAction;
+    string text;
+
+    bool Linked => destination != null && SaveSystem.IsPortalDiscovered(destination.Id);
 
     public string Id => SceneManager.GetActiveScene().name + "/" + name;
 
     void Awake()
     {
-        area = GetComponent<Collider2D>();
+        interactAction = InputSystem.actions.FindAction("Interact");
+        text = message.Replace("{Interact}", interactAction.GetBindingDisplayString());
     }
 
     void OnEnable()
@@ -54,7 +59,7 @@ public class LevelExit : MonoBehaviour
 
         PlayerController player = FindAnyObjectByType<PlayerController>();
         if (player != null && SaveSystem.GetScene() == SceneManager.GetActiveScene().name && SaveSystem.GetEntry() == Id)
-            Receive(player.transform, false);
+            Receive(player.transform);
 
         if (used || AliveEnemies() == 0)
         {
@@ -73,15 +78,18 @@ public class LevelExit : MonoBehaviour
 
     void OnEnemySpawned(GameObject enemy)
     {
-        if (open && !used)
+        if (open && !used && zone != null && enemy.transform.IsChildOf(zone))
             Close();
     }
 
     int AliveEnemies()
     {
+        if (zone == null)
+            return 0;
+
         int count = 0;
-        foreach (Health health in FindObjectsByType<Health>(FindObjectsSortMode.None))
-            if (!health.IsDead() && health.GetComponent<PlayerController>() == null)
+        foreach (Health health in zone.GetComponentsInChildren<Health>())
+            if (!health.IsDead())
                 count++;
         return count;
     }
@@ -92,6 +100,8 @@ public class LevelExit : MonoBehaviour
         motes.Stop();
         swirl.Play();
         sparks.Play();
+        if (playerInside)
+            GameEvents.OnHint?.Invoke(Linked ? text : lockedMessage);
         if (announce)
         {
             burst.Play();
@@ -105,23 +115,19 @@ public class LevelExit : MonoBehaviour
         swirl.Stop();
         sparks.Stop();
         motes.Play();
+        if (playerInside)
+            GameEvents.OnHint?.Invoke("");
     }
 
-    public void Receive(Transform player, bool announce)
+    void Receive(Transform player)
     {
         Vector2 position = (Vector2)transform.position + exitOffset;
         Rigidbody2D body = player.GetComponent<Rigidbody2D>();
         body.position = position;
         body.linearVelocity = Vector2.zero;
         player.position = position;
-
-        waitForExit = true;
-        waitingPlayer = player;
-        if (announce)
-        {
-            burst.Play();
-            GameEvents.OnCameraShake?.Invoke(0.15f, 0.2f);
-        }
+        burst.Play();
+        GameEvents.OnCameraShake?.Invoke(0.15f, 0.2f);
     }
 
     void Update()
@@ -140,40 +146,41 @@ public class LevelExit : MonoBehaviour
         Color glowColor = onColor;
         glowColor.a = power * 0.8f * pulse;
         glow.color = glowColor;
+
+        if (open && playerInside && !crossing && Linked && !PauseMenu.isPaused && interactAction.WasPressedThisFrame())
+            Cross();
     }
 
-    void FixedUpdate()
+    void OnTriggerEnter2D(Collider2D other)
     {
-        if (waitForExit && !area.bounds.Contains(waitingPlayer.position))
-            waitForExit = false;
+        if (other.isTrigger || other.GetComponentInParent<PlayerController>() == null)
+            return;
+
+        playerInside = true;
+        SaveSystem.MarkPortalDiscovered(Id);
+        if (open)
+            GameEvents.OnHint?.Invoke(Linked ? text : lockedMessage);
     }
 
-    void OnTriggerStay2D(Collider2D other)
+    void OnTriggerExit2D(Collider2D other)
     {
-        if (!open || loading || waitForExit || other.isTrigger)
+        if (other.isTrigger || other.GetComponentInParent<PlayerController>() == null)
             return;
 
-        PlayerController player = other.GetComponentInParent<PlayerController>();
-        if (player == null)
-            return;
+        playerInside = false;
+        GameEvents.OnHint?.Invoke("");
+    }
 
+    void Cross()
+    {
+        crossing = true;
         used = true;
         SaveSystem.MarkPortalUsed(Id);
-        GameEvents.OnPortalUsed?.Invoke(this);
-
-        if (destination != null)
-        {
-            destination.used = true;
-            SaveSystem.MarkPortalUsed(destination.Id);
-            destination.Receive(player.transform, true);
-            return;
-        }
-
-        if (nextScene == "")
-            return;
-
-        loading = true;
-        SaveSystem.SaveEntry(nextScene, targetPortal == "" ? "" : nextScene + "/" + targetPortal);
-        SceneManager.LoadScene(nextScene);
+        SaveSystem.MarkPortalUsed(destination.Id);
+        SaveSystem.MarkPortalDiscovered(destination.Id);
+        SaveSystem.SaveEntry(SceneManager.GetActiveScene().name, destination.Id);
+        burst.Play();
+        AudioManager.Play(Sfx.Portal);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }

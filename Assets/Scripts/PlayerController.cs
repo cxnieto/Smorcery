@@ -9,6 +9,7 @@ public class PlayerController : MonoBehaviour
     public float acceleration = 80f;
     public float jumpForce = 15f;
     public float doubleJumpForce = 13f;
+    public float stepInterval = 0.28f;
     public float fallGravityMultiplier = 1.6f;
     public float maxFallSpeed = 20f;
     public float coyoteTime = 0.1f;
@@ -19,6 +20,8 @@ public class PlayerController : MonoBehaviour
     public Vector2 knockback = new Vector2(6f, 6f);
     public float hurtTime = 0.2f;
     public float deathTime = 1.2f;
+    public float hoverHeight = 0.7f;
+    public float hoverSpeed = 6f;
     public Transform visual;
     public Animator animator;
     public LayerMask groundLayers;
@@ -34,6 +37,7 @@ public class PlayerController : MonoBehaviour
     InputAction moveAction;
     InputAction lookAction;
     InputAction jumpAction;
+    float stepTimer;
     InputAction dashAction;
     float gravity;
     float coyoteTimer;
@@ -45,6 +49,8 @@ public class PlayerController : MonoBehaviour
     bool canAirDash = true;
     bool canDoubleJump = true;
     bool doubleJumpQueued;
+    bool hovering;
+    float hoverY;
     Vector2 squash = Vector2.one;
     string currentAnimation;
 
@@ -124,10 +130,33 @@ public class PlayerController : MonoBehaviour
             canDoubleJump = true;
             if (!wasGrounded && lastFallSpeed < -6f)
                 squash = new Vector2(1.25f, 0.8f);
+            if (Mathf.Abs(rb.linearVelocity.x) > 0.5f && !isDashing)
+            {
+                stepTimer -= Time.fixedDeltaTime;
+                if (stepTimer <= 0f)
+                {
+                    stepTimer = stepInterval;
+                    AudioManager.Play(Sfx.Step);
+                }
+            }
+            else
+                stepTimer = 0f;
         }
 
         if (isDashing)
             return;
+
+        if (isCharging)
+        {
+            if (!hovering)
+                hoverY = rb.position.y + hoverHeight;
+            hovering = true;
+            rb.gravityScale = 0f;
+            rb.linearVelocity = new Vector2(0f, (hoverY - rb.position.y) * hoverSpeed);
+            lastFallSpeed = 0f;
+            return;
+        }
+        hovering = false;
 
         Vector2 velocity = rb.linearVelocity;
         if (CanAct())
@@ -140,6 +169,7 @@ public class PlayerController : MonoBehaviour
             if (jumpBufferTimer > 0f && coyoteTimer > 0f)
             {
                 velocity.y = jumpForce;
+                AudioManager.Play(Sfx.Jump);
                 jumpBufferTimer = 0f;
                 coyoteTimer = 0f;
                 squash = new Vector2(0.75f, 1.25f);
@@ -147,6 +177,7 @@ public class PlayerController : MonoBehaviour
             else if (doubleJumpQueued)
             {
                 velocity.y = doubleJumpForce;
+                AudioManager.Play(Sfx.Jump);
                 jumpBufferTimer = 0f;
                 canDoubleJump = false;
                 squash = new Vector2(0.7f, 1.3f);
@@ -216,6 +247,7 @@ public class PlayerController : MonoBehaviour
         health.invulnerable = true;
         rb.gravityScale = 0f;
         rb.linearVelocity = new Vector2(facing * dashSpeed, 0f);
+        AudioManager.Play(Sfx.Dash);
         squash = new Vector2(1.3f, 0.75f);
 
         yield return new WaitForSeconds(dashTime);
@@ -254,6 +286,7 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = new Vector2(direction * knockback.x, knockback.y);
         hurtTimer = hurtTime;
         actionTimer = 0f;
+        AudioManager.Play(Sfx.Hurt);
         GameEvents.OnCameraShake?.Invoke(0.25f, 0.15f);
     }
 

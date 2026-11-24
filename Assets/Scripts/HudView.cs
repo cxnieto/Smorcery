@@ -10,6 +10,8 @@ public class HudView : MonoBehaviour
     public Image[] burnPips;
     public Color burnOn = Color.white;
     public Color burnOff = new Color(0.2f, 0.2f, 0.2f, 0.5f);
+    public Image ultFill;
+    public GameObject ultReady;
     public Text savedText;
     public float savedTime = 2f;
 
@@ -21,6 +23,7 @@ public class HudView : MonoBehaviour
         GameEvents.OnHeatChanged += ShowHeat;
         GameEvents.OnBurnChanged += ShowBurn;
         GameEvents.OnGameSaved += ShowSaved;
+        GameEvents.OnUltChanged += ShowUlt;
     }
 
     void OnDisable()
@@ -29,6 +32,7 @@ public class HudView : MonoBehaviour
         GameEvents.OnHeatChanged -= ShowHeat;
         GameEvents.OnBurnChanged -= ShowBurn;
         GameEvents.OnGameSaved -= ShowSaved;
+        GameEvents.OnUltChanged -= ShowUlt;
     }
 
     void Start()
@@ -73,6 +77,12 @@ public class HudView : MonoBehaviour
             else
                 burnPips[i].color = burnOff;
         }
+    }
+
+    void ShowUlt(float charge, float max)
+    {
+        ultFill.fillAmount = charge / max;
+        ultReady.SetActive(charge >= max);
     }
 
     void ShowSaved()

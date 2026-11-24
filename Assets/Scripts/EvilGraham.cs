@@ -76,7 +76,10 @@ public class EvilGraham : MonoBehaviour
     {
         PlayerController player = FindAnyObjectByType<PlayerController>();
         if (player != null)
+        {
             target = player.transform;
+            RunState.Apply(player);
+        }
 
         slashHitbox.gameObject.SetActive(false);
         health.invulnerable = true;

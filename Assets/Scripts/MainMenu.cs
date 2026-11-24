@@ -5,24 +5,26 @@ using UnityEngine.UI;
 public class MainMenu : MonoBehaviour
 {
     public Button continueButton;
-    public string firstLevel = "Level01_Pantry";
+    public string firstLevel = "World";
 
     void Start()
     {
         Time.timeScale = 1f;
-        continueButton.interactable = SaveSystem.HasSave();
+        continueButton.interactable = SaveSystem.GetScene() == firstLevel;
     }
 
     public void NewGame()
     {
         SaveSystem.Delete();
+        RunState.Clear();
         SceneManager.LoadScene(firstLevel);
     }
 
     public void Continue()
     {
-        if (SaveSystem.HasSave())
-            SceneManager.LoadScene(SaveSystem.GetScene());
+        RunState.Clear();
+        if (SaveSystem.GetScene() == firstLevel)
+            SceneManager.LoadScene(firstLevel);
     }
 
     public void Quit()

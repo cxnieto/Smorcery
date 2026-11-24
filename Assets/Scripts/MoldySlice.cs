@@ -141,12 +141,12 @@ public class MoldySlice : MonoBehaviour
     IEnumerator Squish()
     {
         Vector3 start = visual.localScale;
-        Vector3 end = new Vector3(start.x * 1.3f, 0.1f, 1f);
+        Vector3 end = new Vector3(start.x * 1.15f, 0.7f, 1f);
         float time = 0f;
-        while (time < 0.25f)
+        while (time < 0.55f)
         {
             time += Time.deltaTime;
-            visual.localScale = Vector3.Lerp(start, end, time / 0.25f);
+            visual.localScale = Vector3.Lerp(start, end, time / 0.55f);
             yield return null;
         }
         Destroy(gameObject);
