@@ -11,16 +11,22 @@ public class PlayerBody : MonoBehaviour
 
     Health health;
     PlayerMagic magic;
+    CapsuleCollider2D capsule;
+    Vector2 fullSize;
+    Vector2 fullOffset;
     GameObject[] legs;
     Transform rig;
     GrahamHalf droppedHalf;
-    int storedHealth;
+    float storedHealth;
 
     void Awake()
     {
         health = GetComponent<Health>();
         magic = GetComponent<PlayerMagic>();
         rig = GetComponentInChildren<Animator>().transform;
+        capsule = GetComponent<CapsuleCollider2D>();
+        fullSize = capsule.size;
+        fullOffset = capsule.offset;
 
         legs = new GameObject[legNames.Length];
         foreach (Transform child in GetComponentsInChildren<Transform>(true))
@@ -34,7 +40,7 @@ public class PlayerBody : MonoBehaviour
         if (!IsWhole || health.IsDead())
             return;
 
-        int kept = Mathf.CeilToInt(health.currentHealth * 0.5f);
+        float kept = Mathf.Ceil(health.currentHealth * 0.5f);
         storedHealth = health.currentHealth - kept;
         health.SetHealth(kept);
 
@@ -56,7 +62,7 @@ public class PlayerBody : MonoBehaviour
         IsWhole = true;
         SetLegs(true);
         health.SetHealth(health.currentHealth + storedHealth);
-        storedHealth = 0;
+        storedHealth = 0f;
 
         if (droppedHalf != null)
             Destroy(droppedHalf.gameObject);
@@ -68,6 +74,9 @@ public class PlayerBody : MonoBehaviour
         foreach (GameObject leg in legs)
             if (leg != null)
                 leg.SetActive(visible);
-        rig.localPosition = new Vector3(0f, visible ? 0f : -legHeight, 0f);
+        float cut = visible ? 0f : legHeight;
+        rig.localPosition = new Vector3(0f, -cut, 0f);
+        capsule.size = new Vector2(fullSize.x, fullSize.y - cut);
+        capsule.offset = new Vector2(fullOffset.x, fullOffset.y - cut * 0.5f);
     }
 }

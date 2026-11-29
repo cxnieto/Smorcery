@@ -28,7 +28,7 @@ public class TrashKing : MonoBehaviour
     public float chargeSpeed = 15f;
     public float chargeMaxTime = 2f;
     public Vector2 mouthOffset = new Vector2(0.8f, 1.8f);
-    public Spore trashPrefab;
+    public Projectile trashPrefab;
     public Hitbox slamHitbox;
     public GameObject contactDamage;
     public Transform visual;
@@ -219,7 +219,7 @@ public class TrashKing : MonoBehaviour
             float offset = count == 1 ? 0f : Mathf.Lerp(-tossSpread, tossSpread, (float)i / (count - 1));
             Vector2 end = new Vector2(target.position.x + offset, target.position.y + 0.4f);
             Vector2 velocity = (end - start - 0.5f * gravity * time * time) / time;
-            Spore trash = Instantiate(trashPrefab, start, Quaternion.identity);
+            Projectile trash = Instantiate(trashPrefab, start, Quaternion.identity);
             trash.Launch(velocity);
         }
     }
@@ -303,7 +303,7 @@ public class TrashKing : MonoBehaviour
             yield return null;
         }
         yield return new WaitForSeconds(endingDelay);
-        RunState.Save(target.GetComponent<PlayerController>());
+        SaveSystem.SaveRun(target.GetComponent<PlayerController>());
         SceneManager.LoadScene(endingScene);
     }
 }

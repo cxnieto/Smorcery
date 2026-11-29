@@ -6,38 +6,47 @@ public class HudView : MonoBehaviour
     public Image[] hearts;
     public Sprite heartFull;
     public Sprite heartEmpty;
-    public Image[] heatFills;
-    public Image[] burnPips;
-    public Color burnOn = Color.white;
-    public Color burnOff = new Color(0.2f, 0.2f, 0.2f, 0.5f);
+    public Image[] chargeFills;
     public Image ultFill;
     public GameObject ultReady;
     public Text savedText;
     public float savedTime = 2f;
+    public Text hintText;
+    public float hintFadeSpeed = 4f;
+    public GameObject bossRoot;
+    public Image bossFill;
+    public Image bossDelayedFill;
+    public Text bossName;
+    public float bossDelaySpeed = 0.6f;
 
     float savedTimer;
+    float hintAlpha;
 
     void OnEnable()
     {
         GameEvents.OnPlayerHealthChanged += ShowHealth;
-        GameEvents.OnHeatChanged += ShowHeat;
-        GameEvents.OnBurnChanged += ShowBurn;
+        GameEvents.OnChargeChanged += ShowCharge;
         GameEvents.OnGameSaved += ShowSaved;
         GameEvents.OnUltChanged += ShowUlt;
+        GameEvents.OnHint += ShowHint;
+        GameEvents.OnBossHealthChanged += ShowBoss;
     }
 
     void OnDisable()
     {
         GameEvents.OnPlayerHealthChanged -= ShowHealth;
-        GameEvents.OnHeatChanged -= ShowHeat;
-        GameEvents.OnBurnChanged -= ShowBurn;
+        GameEvents.OnChargeChanged -= ShowCharge;
         GameEvents.OnGameSaved -= ShowSaved;
         GameEvents.OnUltChanged -= ShowUlt;
+        GameEvents.OnHint -= ShowHint;
+        GameEvents.OnBossHealthChanged -= ShowBoss;
     }
 
     void Start()
     {
-        SetSavedAlpha(0f);
+        SetAlpha(savedText, 0f);
+        SetAlpha(hintText, 0f);
+        bossRoot.SetActive(false);
     }
 
     void Update()
@@ -45,38 +54,28 @@ public class HudView : MonoBehaviour
         if (savedTimer > 0f)
         {
             savedTimer -= Time.unscaledDeltaTime;
-            SetSavedAlpha(Mathf.Clamp01(savedTimer / 0.5f));
+            SetAlpha(savedText, Mathf.Clamp01(savedTimer / 0.5f));
         }
+
+        float hintTarget = PauseMenu.isPaused ? 0f : hintAlpha;
+        SetAlpha(hintText, Mathf.MoveTowards(hintText.color.a, hintTarget, hintFadeSpeed * Time.unscaledDeltaTime));
+        bossDelayedFill.fillAmount = Mathf.MoveTowards(bossDelayedFill.fillAmount, bossFill.fillAmount, bossDelaySpeed * Time.unscaledDeltaTime);
     }
 
-    void ShowHealth(int current, int max)
+    void ShowHealth(float current, float max)
     {
         for (int i = 0; i < hearts.Length; i++)
         {
             hearts[i].gameObject.SetActive(i < max);
-            if (i < current)
-                hearts[i].sprite = heartFull;
-            else
-                hearts[i].sprite = heartEmpty;
+            hearts[i].sprite = i < current ? heartFull : heartEmpty;
         }
     }
 
-    void ShowHeat(float heat, float max)
+    void ShowCharge(float charge, float max)
     {
-        float perFill = max / heatFills.Length;
-        for (int i = 0; i < heatFills.Length; i++)
-            heatFills[i].fillAmount = Mathf.Clamp01((heat - i * perFill) / perFill);
-    }
-
-    void ShowBurn(int burn, int max)
-    {
-        for (int i = 0; i < burnPips.Length; i++)
-        {
-            if (i < burn)
-                burnPips[i].color = burnOn;
-            else
-                burnPips[i].color = burnOff;
-        }
+        float perFill = max / chargeFills.Length;
+        for (int i = 0; i < chargeFills.Length; i++)
+            chargeFills[i].fillAmount = Mathf.Clamp01((charge - i * perFill) / perFill);
     }
 
     void ShowUlt(float charge, float max)
@@ -90,10 +89,24 @@ public class HudView : MonoBehaviour
         savedTimer = savedTime;
     }
 
-    void SetSavedAlpha(float alpha)
+    void ShowHint(string text)
     {
-        Color color = savedText.color;
+        if (text != "")
+            hintText.text = text;
+        hintAlpha = text == "" ? 0f : 1f;
+    }
+
+    void ShowBoss(string name, float current, float max)
+    {
+        bossRoot.SetActive(current > 0f);
+        bossName.text = name;
+        bossFill.fillAmount = current / max;
+    }
+
+    static void SetAlpha(Graphic graphic, float alpha)
+    {
+        Color color = graphic.color;
         color.a = alpha;
-        savedText.color = color;
+        graphic.color = color;
     }
 }

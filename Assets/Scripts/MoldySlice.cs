@@ -12,7 +12,7 @@ public class MoldySlice : MonoBehaviour
     public float sporeFlightTime = 0.9f;
     public float hurtTime = 0.25f;
     public Vector2 mouthOffset = new Vector2(0f, 0.45f);
-    public Spore sporePrefab;
+    public Projectile sporePrefab;
     public LayerMask playerLayers;
     public Transform visual;
     public Animator animator;
@@ -105,7 +105,7 @@ public class MoldySlice : MonoBehaviour
         float time = sporeFlightTime;
         Vector2 velocity = (end - start - 0.5f * gravity * time * time) / time;
 
-        Spore spore = Instantiate(sporePrefab, start, Quaternion.identity);
+        Projectile spore = Instantiate(sporePrefab, start, Quaternion.identity);
         spore.Launch(velocity);
     }
 
@@ -122,7 +122,7 @@ public class MoldySlice : MonoBehaviour
         else animator.CrossFadeInFixedTime("Idle", 0.05f);
     }
 
-    void TakeHit(int amount, Vector2 source)
+    void TakeHit(float amount, Vector2 source)
     {
         if (health.IsDead())
             return;

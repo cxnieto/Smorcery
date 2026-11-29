@@ -181,11 +181,18 @@ MonoBehaviour:
   m_GameObject: {fileID: 8159503171607124573}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 554219eea480e2f4bba3e244bfb28908, type: 3}
+  m_Script: {fileID: 11500000, guid: 6e0361278205b43458e7383ac0182da9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Spore
+  m_EditorClassIdentifier: Assembly-CSharp::Projectile
+  speed: 0
   lifeTime: 3
+  maxHits: 1
   spinSpeed: 360
+  visual: {fileID: 0}
+  faceVelocity: 0
+  groundOnlyFalling: 1
+  playerShot: 0
+  hitShake: 0
   groundLayers:
     serializedVersion: 2
     m_Bits: 64

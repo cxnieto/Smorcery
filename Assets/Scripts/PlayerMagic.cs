@@ -4,70 +4,70 @@ using UnityEngine.InputSystem;
 
 public class PlayerMagic : MonoBehaviour
 {
-    public MagicBolt boltPrefab;
+    public Projectile boltPrefab;
+    public Projectile cookiePrefab;
     public MarshmallowGlow glow;
     public Vector2 castOffset = new Vector2(0.55f, 0.45f);
-    public float maxHeat = 90f;
-    public float heatPerHit = 15f;
+    public Vector2 ultOffset = new Vector2(0.9f, 0.9f);
+    public float maxCharge = 90f;
+    public float chargeRate = 30f;
     public float castCost = 30f;
     public float castTime = 0.35f;
     public float castDelay = 0.14f;
-    public int baseDamage = 2;
-    public int maxBurn = 3;
-    public float burnCoolTime = 8f;
-    public float chargeRate = 30f;
+    public float ultDamageToFill = 20f;
 
-    [HideInInspector] public float heat;
-    [HideInInspector] public int burn;
+    [HideInInspector] public float charge;
+    [HideInInspector] public float ult;
 
     PlayerController player;
     PlayerBody body;
-    Health health;
     InputAction magicAction;
     InputAction chargeAction;
+    InputAction ultiAction;
     float castTimer;
-    float coolTimer;
 
     void Awake()
     {
         player = GetComponent<PlayerController>();
         body = GetComponent<PlayerBody>();
-        health = GetComponent<Health>();
         magicAction = InputSystem.actions.FindAction("Magic");
         chargeAction = InputSystem.actions.FindAction("Charge");
+        ultiAction = InputSystem.actions.FindAction("Ulti");
+    }
+
+    void OnEnable()
+    {
+        GameEvents.OnPlayerDealtDamage += AddUlt;
+    }
+
+    void OnDisable()
+    {
+        GameEvents.OnPlayerDealtDamage -= AddUlt;
     }
 
     void Start()
     {
-        UpdateHeat();
-        UpdateBurn();
+        UpdateCharge();
+        UpdateUlt();
     }
 
     void Update()
     {
         castTimer -= Time.deltaTime;
 
-        if (burn > 0)
+        bool charging = chargeAction.IsPressed() && body.IsWhole && (player.isGrounded || player.isCharging) && player.CanAct() && castTimer <= 0f;
+        if (charging && charge < maxCharge)
         {
-            coolTimer -= Time.deltaTime;
-            if (coolTimer <= 0f)
-            {
-                burn--;
-                coolTimer = burnCoolTime;
-                UpdateBurn();
-            }
+            charge = Mathf.Min(charge + chargeRate * Time.deltaTime, maxCharge);
+            UpdateCharge();
         }
+        player.isCharging = charging;
 
-        bool canCharge = chargeAction.IsPressed() && body.IsWhole && (player.isGrounded || player.isCharging) && player.CanAct() && castTimer <= 0f;
-        if (canCharge && heat < maxHeat)
-        {
-            heat = Mathf.Min(heat + chargeRate * Time.deltaTime, maxHeat);
-            UpdateHeat();
-        }
-        player.isCharging = canCharge;
-
-        if (magicAction.WasPressedThisFrame() && castTimer <= 0f && heat >= castCost && player.CanAct())
+        if (magicAction.WasPressedThisFrame() && castTimer <= 0f && charge >= castCost && player.CanAct())
             StartCoroutine(Cast());
+
+        if (ultiAction.WasPressedThisFrame() && ult >= ultDamageToFill && player.CanAct())
+            Ult();
     }
 
     public void StopCharging()
@@ -75,63 +75,59 @@ public class PlayerMagic : MonoBehaviour
         player.isCharging = false;
     }
 
-    public void SetState(float newHeat, int newBurn)
+    public void SetState(float newCharge, float newUlt)
     {
-        heat = Mathf.Clamp(newHeat, 0f, maxHeat);
-        burn = Mathf.Clamp(newBurn, 0, maxBurn);
-        coolTimer = burnCoolTime;
-        UpdateHeat();
-        UpdateBurn();
+        charge = Mathf.Clamp(newCharge, 0f, maxCharge);
+        ult = Mathf.Clamp(newUlt, 0f, ultDamageToFill);
+        UpdateCharge();
+        UpdateUlt();
     }
 
     IEnumerator Cast()
     {
         castTimer = castTime;
-        heat -= castCost;
-        UpdateHeat();
+        charge -= castCost;
+        UpdateCharge();
 
-        if (burn > 0)
-            health.LoseHealth(1);
-        if (burn < maxBurn)
-            burn++;
-        coolTimer = burnCoolTime;
-        UpdateBurn();
-
-        int damage = baseDamage + burn - 1;
-        float size = 1f + (burn - 1) * 0.25f;
         int direction = player.facing;
-
         player.PlayAction("Cast", castTime);
         glow.Flash();
         yield return new WaitForSeconds(castDelay);
 
-        Vector3 position = transform.position + new Vector3(castOffset.x * direction, castOffset.y, 0f);
-        MagicBolt bolt = Instantiate(boltPrefab, position, Quaternion.identity);
+        Instantiate(boltPrefab, SpawnPoint(castOffset, direction), Quaternion.identity).Launch(direction);
         AudioManager.Play(Sfx.Fire);
-        bolt.Launch(direction, damage, size);
-        GameEvents.OnCameraShake?.Invoke(0.08f + burn * 0.04f, 0.1f);
+        GameEvents.OnCameraShake?.Invoke(0.08f, 0.1f);
     }
 
-    public void AddHeat()
+    void Ult()
     {
-        heat = Mathf.Min(heat + heatPerHit, maxHeat);
-        UpdateHeat();
+        ult = 0f;
+        UpdateUlt();
+        player.PlayAction("Cast", castTime);
+        AudioManager.Play(Sfx.Ulti);
+        Instantiate(cookiePrefab, SpawnPoint(ultOffset, player.facing), Quaternion.identity).Launch(player.facing);
+        GameEvents.OnCameraShake?.Invoke(0.45f, 0.4f);
     }
 
-    public void ResetBurn()
+    Vector3 SpawnPoint(Vector2 offset, int direction)
     {
-        burn = 0;
-        UpdateBurn();
+        return transform.position + new Vector3(offset.x * direction, offset.y, 0f);
     }
 
-    void UpdateHeat()
+    void AddUlt(float amount)
     {
-        glow.SetCharge(heat / maxHeat);
-        GameEvents.OnHeatChanged?.Invoke(heat, maxHeat);
+        ult = Mathf.Min(ult + amount, ultDamageToFill);
+        UpdateUlt();
     }
 
-    void UpdateBurn()
+    void UpdateCharge()
     {
-        GameEvents.OnBurnChanged?.Invoke(burn, maxBurn);
+        glow.SetCharge(charge / maxCharge);
+        GameEvents.OnChargeChanged?.Invoke(charge, maxCharge);
+    }
+
+    void UpdateUlt()
+    {
+        GameEvents.OnUltChanged?.Invoke(ult, ultDamageToFill);
     }
 }

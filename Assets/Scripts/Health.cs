@@ -3,12 +3,12 @@ using UnityEngine;
 
 public class Health : MonoBehaviour
 {
-    public int maxHealth = 5;
+    public float maxHealth = 5f;
     public float invulnerableTime = 1f;
-    public int currentHealth;
+    public float currentHealth;
     public bool invulnerable;
 
-    public Action<int, Vector2> OnDamaged;
+    public Action<float, Vector2> OnDamaged;
     public Action OnChanged;
     public Action OnDied;
 
@@ -27,7 +27,7 @@ public class Health : MonoBehaviour
 
     public bool IsDead()
     {
-        return currentHealth <= 0;
+        return currentHealth <= 0f;
     }
 
     public bool IsBlinking()
@@ -35,14 +35,12 @@ public class Health : MonoBehaviour
         return invulnerableTimer > 0f;
     }
 
-    public bool TakeDamage(int amount, Vector2 source)
+    public bool TakeDamage(float amount, Vector2 source)
     {
         if (IsDead() || invulnerable || invulnerableTimer > 0f)
             return false;
 
-        currentHealth -= amount;
-        if (currentHealth < 0)
-            currentHealth = 0;
+        currentHealth = Mathf.Max(0f, currentHealth - amount);
         invulnerableTimer = invulnerableTime;
 
         OnDamaged?.Invoke(amount, source);
@@ -52,33 +50,22 @@ public class Health : MonoBehaviour
         return true;
     }
 
-    public void LoseHealth(int amount)
-    {
-        if (IsDead())
-            return;
-
-        currentHealth -= amount;
-        if (currentHealth < 1)
-            currentHealth = 1;
-        OnChanged?.Invoke();
-    }
-
     public void Kill()
     {
         if (IsDead())
             return;
 
-        currentHealth = 0;
+        currentHealth = 0f;
         OnChanged?.Invoke();
         OnDied?.Invoke();
     }
 
-    public void SetHealth(int value)
+    public void SetHealth(float value)
     {
         if (IsDead())
             return;
 
-        currentHealth = Mathf.Clamp(value, 1, maxHealth);
+        currentHealth = Mathf.Clamp(value, 1f, maxHealth);
         OnChanged?.Invoke();
     }
 

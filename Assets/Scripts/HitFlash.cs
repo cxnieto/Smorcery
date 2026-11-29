@@ -39,7 +39,7 @@ public class HitFlash : MonoBehaviour
         health.OnDied -= OnDied;
     }
 
-    void Flash(int amount, Vector2 source)
+    void Flash(float amount, Vector2 source)
     {
         flashTimer = flashTime;
     }

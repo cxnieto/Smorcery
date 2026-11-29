@@ -160,7 +160,7 @@ public class Muncher : MonoBehaviour
         return Physics2D.Raycast(Front() + Vector2.right * facing * 0.3f, Vector2.down, 0.7f, groundLayers);
     }
 
-    void TakeHit(int amount, Vector2 source)
+    void TakeHit(float amount, Vector2 source)
     {
         if (health.IsDead() || state == State.Charge)
             return;

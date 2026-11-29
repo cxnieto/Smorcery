@@ -31,7 +31,7 @@ public class EvilGraham : MonoBehaviour
     public float rainInterval = 0.12f;
     public Vector2 castOffset = new Vector2(0.55f, 0.45f);
     public Color tint = new Color(0.35f, 0.18f, 0.2f, 1f);
-    public FireShot shotPrefab;
+    public Projectile shotPrefab;
     public Hitbox slashHitbox;
     public GameObject contactDamage;
     public Transform visual;
@@ -78,7 +78,7 @@ public class EvilGraham : MonoBehaviour
         if (player != null)
         {
             target = player.transform;
-            RunState.Apply(player);
+            SaveSystem.ApplyRun(player);
         }
 
         slashHitbox.gameObject.SetActive(false);

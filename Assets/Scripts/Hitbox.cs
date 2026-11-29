@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class Hitbox : MonoBehaviour
 {
-    public int damage = 1;
+    public float damage = 1f;
     public bool oncePerActivation = true;
     public bool killInstantly;
     public Action<Health> OnHit;

@@ -150,7 +150,7 @@ public class GummyBear : MonoBehaviour
         return true;
     }
 
-    void TakeHit(int amount, Vector2 source)
+    void TakeHit(float amount, Vector2 source)
     {
         if (health.IsDead())
             return;

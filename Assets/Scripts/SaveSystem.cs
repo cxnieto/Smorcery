@@ -20,6 +20,10 @@ public class SaveData
 public static class SaveSystem
 {
     static SaveData data;
+    static bool runSaved;
+    static float runHealth;
+    static float runCharge;
+    static float runUlt;
 
     static string FilePath => Path.Combine(Application.persistentDataPath, "save.json");
 
@@ -37,6 +41,7 @@ public static class SaveSystem
     static void Reset()
     {
         data = null;
+        runSaved = false;
     }
 
     static SaveData Load()
@@ -121,6 +126,28 @@ public static class SaveSystem
     public static string GetEntry()
     {
         return Data.entryPortal;
+    }
+
+    public static void ClearRun()
+    {
+        runSaved = false;
+    }
+
+    public static void SaveRun(PlayerController player)
+    {
+        PlayerMagic magic = player.GetComponent<PlayerMagic>();
+        runHealth = player.GetComponent<Health>().currentHealth;
+        runCharge = magic.charge;
+        runUlt = magic.ult;
+        runSaved = true;
+    }
+
+    public static void ApplyRun(PlayerController player)
+    {
+        if (!runSaved)
+            return;
+        player.GetComponent<Health>().SetHealth(runHealth);
+        player.GetComponent<PlayerMagic>().SetState(runCharge, runUlt);
     }
 
     public static void Delete()

@@ -16,13 +16,13 @@ public class MainMenu : MonoBehaviour
     public void NewGame()
     {
         SaveSystem.Delete();
-        RunState.Clear();
+        SaveSystem.ClearRun();
         SceneManager.LoadScene(firstLevel);
     }
 
     public void Continue()
     {
-        RunState.Clear();
+        SaveSystem.ClearRun();
         if (SaveSystem.GetScene() == firstLevel)
             SceneManager.LoadScene(firstLevel);
     }

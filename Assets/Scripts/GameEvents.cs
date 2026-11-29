@@ -3,17 +3,16 @@ using UnityEngine;
 
 public static class GameEvents
 {
-    public static Action<int, int> OnPlayerHealthChanged;
+    public static Action<float, float> OnPlayerHealthChanged;
     public static Action OnPlayerDied;
     public static Action<GameObject> OnEnemyKilled;
     public static Action<GameObject> OnEnemySpawned;
-    public static Action<string, int, int> OnBossHealthChanged;
+    public static Action<string, float, float> OnBossHealthChanged;
     public static Action<string> OnHint;
     public static Action<float, float> OnCameraShake;
-    public static Action<float, float> OnHeatChanged;
-    public static Action<int, int> OnBurnChanged;
+    public static Action<float, float> OnChargeChanged;
     public static Action OnGameSaved;
-    public static Action<int> OnPlayerDealtDamage;
+    public static Action<float> OnPlayerDealtDamage;
     public static Action<float, float> OnUltChanged;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -26,8 +25,7 @@ public static class GameEvents
         OnBossHealthChanged = null;
         OnHint = null;
         OnCameraShake = null;
-        OnHeatChanged = null;
-        OnBurnChanged = null;
+        OnChargeChanged = null;
         OnGameSaved = null;
         OnPlayerDealtDamage = null;
         OnUltChanged = null;

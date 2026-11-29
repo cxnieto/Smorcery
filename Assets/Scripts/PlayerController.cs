@@ -262,7 +262,7 @@ public class PlayerController : MonoBehaviour
     {
         if (hurtTimer > 0f) return "Hurt";
         if (isDashing) return "Dash";
-        if (isCharging) return "Cast";
+        if (isCharging) return "Meditate";
         if (!isGrounded)
         {
             if (rb.linearVelocity.y > 0f) return "Jump";
@@ -280,7 +280,7 @@ public class PlayerController : MonoBehaviour
         animator.CrossFadeInFixedTime(animationName, 0.05f);
     }
 
-    void TakeHit(int amount, Vector2 source)
+    void TakeHit(float amount, Vector2 source)
     {
         float direction = transform.position.x > source.x ? 1f : -1f;
         rb.linearVelocity = new Vector2(direction * knockback.x, knockback.y);

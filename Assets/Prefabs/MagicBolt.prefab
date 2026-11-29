@@ -171,7 +171,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa2bf42157bbe2a4c94556774031d97e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hitbox
-  damage: 2
+  damage: 1.5
   oncePerActivation: 1
 --- !u!114 &6194997865211826080
 MonoBehaviour:
@@ -184,10 +184,16 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6e0361278205b43458e7383ac0182da9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MagicBolt
+  m_EditorClassIdentifier: Assembly-CSharp::Projectile
   speed: 14
   lifeTime: 1.2
   maxHits: 2
+  spinSpeed: 0
+  visual: {fileID: 0}
+  faceVelocity: 0
+  groundOnlyFalling: 0
+  playerShot: 1
+  hitShake: 0.12
   groundLayers:
     serializedVersion: 2
     m_Bits: 64
@@ -413,8 +419,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 2
-      minColor: {r: 1, g: 0.5411765, b: 0.16470589, a: 1}
-      maxColor: {r: 1, g: 0.85, b: 0.4, a: 1}
+      minColor: {r: 1, g: 0.86, b: 0.9, a: 1}
+      maxColor: {r: 1, g: 0.98, b: 0.94, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}

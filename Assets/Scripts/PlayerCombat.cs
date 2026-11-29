@@ -17,7 +17,6 @@ public class PlayerCombat : MonoBehaviour
     public float lungeSpeed = 9f;
 
     PlayerController player;
-    PlayerMagic magic;
     InputAction attackAction;
     float attackTimer;
     float bufferTimer;
@@ -26,7 +25,6 @@ public class PlayerCombat : MonoBehaviour
     void Awake()
     {
         player = GetComponent<PlayerController>();
-        magic = GetComponent<PlayerMagic>();
         attackAction = InputSystem.actions.FindAction("Attack");
 
         swordSide.OnHit += OnSideHit;
@@ -84,8 +82,6 @@ public class PlayerCombat : MonoBehaviour
         GameEvents.OnCameraShake?.Invoke(0.1f, 0.08f);
         AudioManager.Play(Sfx.Hit);
         GameEvents.OnPlayerDealtDamage?.Invoke(swordSide.damage);
-        if (magic != null)
-            magic.AddHeat();
         if (!hitStopping && !PauseMenu.isPaused)
             StartCoroutine(HitStop());
     }
