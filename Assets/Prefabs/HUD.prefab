@@ -817,6 +817,7 @@ GameObject:
   - component: {fileID: 3324167386871184710}
   - component: {fileID: 1064156671872717070}
   - component: {fileID: 8958151089429623605}
+  - component: {fileID: 5803372191884410001}
   m_Layer: 5
   m_Name: Box
   m_TagString: Untagged
@@ -3065,3 +3066,19 @@ MonoBehaviour:
   m_EffectColor: {r: 0.105882354, g: 0.07450981, b: 0.05490196, a: 1}
   m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
+--- !u!114 &5803372191884410001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2683278840968445867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3532b5afdcf74177af8c9a5ccc0fd5da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ControlsMenu
+  template: {fileID: 6660923173611379643}
+  box: {fileID: 3324167386871184710}
+  windowSprite: {fileID: 21300000, guid: eecf73910126ff54886fa365f0f3f0ae, type: 3}
+  step: 110

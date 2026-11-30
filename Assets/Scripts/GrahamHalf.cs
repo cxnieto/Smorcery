@@ -11,7 +11,7 @@ public class GrahamHalf : MonoBehaviour
     [HideInInspector] public PlayerBody owner;
 
     InputAction interactAction;
-    string text;
+    string text => message.Replace("{Interact}", interactAction.GetBindingDisplayString());
     bool playerInside;
     float targetY;
     float fallSpeed;
@@ -20,7 +20,6 @@ public class GrahamHalf : MonoBehaviour
     void Awake()
     {
         interactAction = InputSystem.actions.FindAction("Interact");
-        text = message.Replace("{Interact}", interactAction.GetBindingDisplayString());
     }
 
     void Start()

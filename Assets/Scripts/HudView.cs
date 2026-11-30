@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class HudView : MonoBehaviour
@@ -82,6 +83,8 @@ public class HudView : MonoBehaviour
     {
         ultFill.fillAmount = charge / max;
         ultReady.SetActive(charge >= max);
+        if (charge >= max)
+            ultReady.GetComponent<Text>().text = InputSystem.actions.FindAction("Ulti").GetBindingDisplayString();
     }
 
     void ShowSaved()

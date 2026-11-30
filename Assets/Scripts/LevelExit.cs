@@ -29,7 +29,7 @@ public class LevelExit : MonoBehaviour
     bool playerInside;
     float power;
     InputAction interactAction;
-    string text;
+    string text => message.Replace("{Interact}", interactAction.GetBindingDisplayString());
 
     bool Linked => destination != null && SaveSystem.IsPortalDiscovered(destination.Id);
 
@@ -38,7 +38,6 @@ public class LevelExit : MonoBehaviour
     void Awake()
     {
         interactAction = InputSystem.actions.FindAction("Interact");
-        text = message.Replace("{Interact}", interactAction.GetBindingDisplayString());
     }
 
     void OnEnable()
