@@ -6,11 +6,15 @@ public class CameraFollow : MonoBehaviour
     public Vector2 offset = new Vector2(0f, 1.5f);
     public float smoothTime = 0.15f;
     public float snapDistance = 8f;
+    public float lookAhead = 1.6f;
+    public float lookAheadSpeed = 3f;
 
     Vector3 followPosition;
     Vector3 velocity;
     float shakeStrength;
     float shakeTimer;
+    float look;
+    PlayerController player;
 
     void OnEnable()
     {
@@ -24,6 +28,8 @@ public class CameraFollow : MonoBehaviour
 
     void Start()
     {
+        if (target != null)
+            player = target.GetComponent<PlayerController>();
         followPosition = transform.position;
         if (target != null)
             followPosition = new Vector3(target.position.x + offset.x, target.position.y + offset.y, transform.position.z);
@@ -33,7 +39,9 @@ public class CameraFollow : MonoBehaviour
     {
         if (target != null)
         {
-            Vector3 goal = new Vector3(target.position.x + offset.x, target.position.y + offset.y, transform.position.z);
+            if (player != null)
+                look = Mathf.MoveTowards(look, player.facing * lookAhead, lookAheadSpeed * Time.deltaTime);
+            Vector3 goal = new Vector3(target.position.x + offset.x + look, target.position.y + offset.y, transform.position.z);
             if (Vector3.Distance(followPosition, goal) > snapDistance)
             {
                 followPosition = goal;
