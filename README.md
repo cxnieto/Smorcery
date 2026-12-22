@@ -2,6 +2,8 @@
 
 A hand-drawn 2D action platformer made in Unity. You are Graham, a s'more that Merlin brought to life before he left. The castle is still full of everything else he tried.
 
+![Burnt Graham](Docs/burnt-graham.jpg)
+
 The odd part is the double jump: jump twice and you leave your legs behind, with half of your health in them. The legs keep going. They press buttons, kick enemies and come back when you whistle.
 
 It started as S'Mage, my final project for Videogame 3. This is the same idea, drawn and written again from zero.
@@ -14,6 +16,11 @@ It started as S'Mage, my final project for Videogame 3. This is the same idea, d
 - **Boss Parade**, **Time Trials** and a **Daily Mischief** that changes every day
 - Three difficulties, three save slots, 30 trophies
 - Rebindable keys, gamepad, reduced motion and a dimmer background in the options
+
+| | |
+|---|---|
+| ![Menu](Docs/menu.jpg) | ![The kitchen](Docs/kitchen.jpg) |
+| ![The observatory](Docs/observatory.jpg) | ![The cellar](Docs/cellar.jpg) |
 
 ## Controls
 
