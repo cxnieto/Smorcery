@@ -327,6 +327,7 @@ public class Menu
         press.label.alignment = TextAnchor.MiddleLeft;
         press.label.rectTransform.sizeDelta = new Vector2(660f, 60f);
         var right = ui.Label(b.transform, value(), 40, Bill.C, 0f, 4f, Theme.Wine, TextAnchor.MiddleRight, 660f);
+        press.side = right;
         void Do(int d)
         {
             step(d);
@@ -360,7 +361,7 @@ public class Menu
             var press = b.GetComponent<Press>();
             press.label.alignment = TextAnchor.MiddleLeft;
             press.label.rectTransform.sizeDelta = new Vector2(340f, 60f);
-            ui.Label(b.transform, Keys.Label(n), 34, Bill.C, 0f, 4f, Theme.Wine, TextAnchor.MiddleRight, 340f);
+            press.side = ui.Label(b.transform, Keys.Label(n), 34, Bill.C, 0f, 4f, Theme.Wine, TextAnchor.MiddleRight, 340f);
         }
         ui.Button(card, "Default keys", Bill.TL, 880f, -612f, 410f, 74f, () => { Keys.Reset(); Again(); }, 34);
         ui.Button(card, "Credits", Bill.TL, 1300f, -612f, 410f, 74f, () => { if (title) Go(Credits); else game.Hud.Note("A game by Christian Xavier Nieto", 3f); }, 34);
@@ -482,7 +483,7 @@ public class Menu
             if (r.id == now) icons.Insert(0, Book.Icon("graham"));
             for (int i = 0; i < icons.Count && i < 2; i++) ui.Pic(cell.transform, icons[i], Bill.C, (i - (Mathf.Min(2, icons.Count) - 1) * 0.5f) * 42f, 3f, 40f);
             var c = ui.Hot(cell, () => { if (travel && r.id != now && p.portals.Contains(r.id)) game.Travel(r.id); });
-            c.GetComponent<Press>().onLit = () => { if (!travel) hint.text = r.title; else hint.text = p.portals.Contains(r.id) ? "Drink to " + r.title : "Pick a cup to travel"; };
+            c.GetComponent<Press>().onLit = () => { if (!travel) hint.text = r.title; else hint.text = r.id != now && p.portals.Contains(r.id) ? "Drink to " + r.title : "Pick a cup to travel"; };
             if (r.id == now) first = c;
         }
         for (int z = 0; z < 8; z++)

@@ -183,7 +183,7 @@ public class Bill
 public class Press : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler
 {
     public float lift;
-    public Text label;
+    public Text label, side;
     public System.Action onLit;
     Vector2 home;
     bool lit, ready;
@@ -202,6 +202,7 @@ public class Press : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEn
 
     void Update()
     {
+        if (side) side.color = lit ? Theme.Gold : Theme.Wine;
         if (label) label.color = lit ? Theme.Milk : TryGetComponent(out Selectable s) && !s.interactable ? Theme.Grey : Theme.Cocoa;
         if (ready && lift > 0f) ((RectTransform)transform).anchoredPosition = home + (lit ? Vector2.up * lift : Vector2.zero);
     }

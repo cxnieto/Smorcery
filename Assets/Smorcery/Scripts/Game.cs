@@ -434,7 +434,7 @@ public class Game : MonoBehaviour
         if (k.f6Key.wasPressedThisFrame) run.sim.safe = 9999f;
         if (k.f8Key.wasPressedThisFrame) { run.p.skills = 31; run.p.crumbs += 3000; for (int i = 0; i < 20; i++) run.p.Give("charm", i); for (int i = 0; i < 6; i++) run.p.Give("sword", i); for (int i = 0; i < 5; i++) run.p.Give("spell", i); foreach (string s in Run.Starts) if (!run.p.portals.Contains(s)) run.p.portals.Add(s); }
         if (k.f9Key.wasPressedThisFrame) foreach (var b in run.sim.bosses) { b.safe = 0f; b.Hurt(run.sim, b.maxHp / 3, 0); }
-        var spots = new[] { (Key.Digit9, "p5"), (Key.Digit0, "k3"), (Key.Minus, "d5"), (Key.Equals, "d6"), (Key.Digit8, "p3"), (Key.Digit7, "c2") };
+        var spots = new[] { (Key.Digit9, "p5"), (Key.Digit0, "k3"), (Key.Minus, "d5"), (Key.Digit6, "d6"), (Key.Digit8, "p3"), (Key.Digit7, "c2") };
         foreach (var (key, room) in spots) if (k[key].wasPressedThisFrame) Shut(() => { run.Travel(room); Arrive(); });
         for (int i = 0; i < 8; i++)
             if (k.leftCtrlKey.isPressed && k[Key.Digit1 + i].wasPressedThisFrame) { string id = Run.Starts[i]; Shut(() => { run.Travel(id); Arrive(); }); }
