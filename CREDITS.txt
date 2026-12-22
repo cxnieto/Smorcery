@@ -1,0 +1,6 @@
+SMORCERY
+A game by Christian Xavier Nieto
+
+Fonts
+Ranchers - Pablo Impallari, Brenda Gallo - SIL Open Font License 1.1
+Boogaloo - John Vargas Beltran - SIL Open Font License 1.1
