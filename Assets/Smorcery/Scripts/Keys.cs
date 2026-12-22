@@ -37,7 +37,7 @@ public static class Keys
                 var a = map.AddAction(Names[i], InputActionType.Button);
                 foreach (string p in Paths[i]) a.AddBinding(p);
             }
-            if (Options.Bindings != "") map.LoadBindingOverridesFromJson(Options.Bindings);
+            Load();
             map.Enable();
             return map;
         }
@@ -87,8 +87,28 @@ public static class Keys
     {
         o.Dispose();
         Map.Enable();
-        Options.Bindings = Map.SaveBindingOverridesAsJson();
+        Store();
         done();
+    }
+
+    // bindings made in code get a new id every run, so overrides are saved by action and slot
+    static void Store()
+    {
+        var all = new System.Collections.Generic.List<string>();
+        foreach (var a in Map.actions)
+            for (int i = 0; i < a.bindings.Count; i++)
+                if (!string.IsNullOrEmpty(a.bindings[i].overridePath)) all.Add($"{a.name}|{i}|{a.bindings[i].overridePath}");
+        Options.Bindings = string.Join("\n", all);
+        PlayerPrefs.Save();
+    }
+
+    static void Load()
+    {
+        foreach (string line in Options.Bindings.Split('\n'))
+        {
+            var w = line.Split('|');
+            if (w.Length == 3 && map.FindAction(w[0]) is { } a && int.TryParse(w[1], out int i) && i < a.bindings.Count) a.ApplyBindingOverride(i, w[2]);
+        }
     }
 
     public static void Reset()
