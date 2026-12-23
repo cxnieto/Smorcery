@@ -159,6 +159,24 @@ public class Bill
         return b;
     }
 
+    /// A plate with a picture and a name under it.
+    public Button Tile(Transform parent, string name, Sprite picture, float x, float y, float w, float h, UnityAction action)
+    {
+        var img = Box(parent, "row", TL, x, y, w, h);
+        img.raycastTarget = true;
+        img.name = name;
+        var b = img.gameObject.AddComponent<Button>();
+        b.transition = Selectable.Transition.SpriteSwap;
+        var on = Sprite("row_on");
+        b.spriteState = new SpriteState { highlightedSprite = on, selectedSprite = on, pressedSprite = on };
+        b.onClick.AddListener(Sound.Click);
+        b.onClick.AddListener(action);
+        img.gameObject.AddComponent<Press>().lift = 6f;
+        Pic(img.transform, picture, TC, 0f, -16f, h - 72f);
+        Label(img.transform, name, 34, BC, 0f, 18f, Theme.Cocoa, TextAnchor.LowerCenter, w);
+        return b;
+    }
+
     public Button Hot(Image img, UnityAction action)
     {
         img.raycastTarget = true;

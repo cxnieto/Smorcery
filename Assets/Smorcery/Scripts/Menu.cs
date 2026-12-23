@@ -116,23 +116,30 @@ public class Menu
         ui.Icon(page, "logo", Bill.TL, new Vector2(70f, -30f), 0.6f);
         ui.Label(page, "Merlin's last experiment", 44, Bill.TL, 250f, -318f, Theme.Milk, TextAnchor.UpperLeft, 900f, true);
         var last = Save.Peek(Save.Slot);
-        var rows = new List<(string, Action)>();
-        if (last != null) rows.Add(("Continue", () => game.StartStory(Save.Slot, last.difficulty)));
-        rows.Add((last != null ? "Load Game" : "New Game", () => Go(Files)));
-        rows.Add(("Boss Parade", () => Go(Parade)));
-        rows.Add(("Time Trials", () => Go(Trials)));
-        rows.Add(("Daily Mischief", () => Go(Daily)));
-        rows.Add(("Trophies", () => Go(Prizes)));
-        rows.Add(("Cookbook", () => Go(Cookbook)));
-        rows.Add(("Options", () => Go(OptionsPage)));
-        rows.Add(("Quit", game.Quit));
-        Button first = null;
-        for (int i = 0; i < rows.Count; i++)
+        var first = ui.Button(page, last != null ? "Continue" : "New Game", Bill.TL, 100f, -384f, 774f, 142f, last != null ? () => game.StartStory(Save.Slot, last.difficulty) : () => Go(Files), 68);
+        if (last != null)
         {
-            var b = ui.Button(page, rows[i].Item1, Bill.TL, 100f, -388f - i * 70f, 390f, 78f, new UnityEngine.Events.UnityAction(rows[i].Item2), 40);
-            first ??= b;
+            var name = first.GetComponent<Press>().label.rectTransform;
+            name.anchoredPosition += Vector2.up * 20f;
+            first.GetComponent<Press>().side = ui.Label(first.transform, $"{World.Zones[World.Get(last.fire).zone]}  -  {last.Percent}%  -  {Levels[last.difficulty]}", 36, Bill.BC, 0f, 22f, Theme.Wine, TextAnchor.LowerCenter);
         }
-        ui.Label(page, "2.0", Bill.Tiny, Bill.BR, -30f, 18f, Theme.Milk, TextAnchor.LowerRight, 200f, true);
+        var tiles = new (string name, Sprite picture, Action go)[]
+        {
+            ("Saved Games", Book.Icon("graham"), () => Go(Files)),
+            ("Boss Parade", Book.Icon("sword", 4), () => Go(Parade)),
+            ("Time Trials", Book.Icon("star"), () => Go(Trials)),
+            ("Daily Mischief", Book.Icon("cookie"), () => Go(Daily)),
+            ("Cookbook", Book.Icon("letter"), () => Go(Cookbook)),
+            ("Trophies", Book.Icon("trophy", 1), () => Go(Prizes)),
+        };
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            var t = tiles[i];
+            ui.Tile(page, t.name, t.picture, 100f + i % 3 * 260f, -536f - i / 3 * 162f, 254f, 156f, () => t.go());
+        }
+        ui.Button(page, "Options", Bill.TL, 100f, -864f, 254f, 76f, () => Go(OptionsPage), 40);
+        ui.Button(page, "Quit", Bill.TL, 360f, -864f, 254f, 76f, game.Quit, 40);
+        ui.Label(page, "2.1", Bill.Tiny, Bill.BR, -30f, 18f, Theme.Milk, TextAnchor.LowerRight, 200f, true);
         Focus(first);
     }
 
