@@ -220,6 +220,7 @@ public class Hud
             Mode.Story => "",
             Mode.Trial => $"{Theme.Clock(run.time)}\nPar {Theme.Clock(Trophies.Par[run.zone])}",
             Mode.Rematch => Theme.Clock(run.time),
+            Mode.Oven => $"{Theme.Clock(run.time)}\nBatch {run.step + 1}",
             _ => $"{Theme.Clock(run.time)}\n{run.step + 1} / {run.stops.Count}",
         };
 

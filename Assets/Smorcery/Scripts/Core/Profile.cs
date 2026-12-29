@@ -100,7 +100,7 @@ public class Profile
 public class Records
 {
     public float parade, daily;
-    public int dailyKey, dailies, lastDaily, paradeHits = -1;
+    public int dailyKey, dailies, lastDaily, oven, paradeHits = -1;
     public float[] trials = new float[8];
     public List<string> trophies = new();
 }

@@ -125,10 +125,10 @@ public class Menu
         }
         var tiles = new (string name, Sprite picture, Action go)[]
         {
-            ("Saved Games", Book.Icon("graham"), () => Go(Files)),
             ("Boss Parade", Book.Icon("sword", 4), () => Go(Parade)),
             ("Time Trials", Book.Icon("star"), () => Go(Trials)),
             ("Daily Mischief", Book.Icon("cookie"), () => Go(Daily)),
+            ("Endless Oven", Book.Bit("fire"), () => Go(Bakery)),
             ("Cookbook", Book.Icon("letter"), () => Go(Cookbook)),
             ("Trophies", Book.Icon("trophy", 1), () => Go(Prizes)),
         };
@@ -137,9 +137,10 @@ public class Menu
             var t = tiles[i];
             ui.Tile(page, t.name, t.picture, 100f + i % 3 * 260f, -536f - i / 3 * 162f, 254f, 156f, () => t.go());
         }
-        ui.Button(page, "Options", Bill.TL, 100f, -864f, 254f, 76f, () => Go(OptionsPage), 40);
-        ui.Button(page, "Quit", Bill.TL, 360f, -864f, 254f, 76f, game.Quit, 40);
-        ui.Label(page, "2.1", Bill.Tiny, Bill.BR, -30f, 18f, Theme.Milk, TextAnchor.LowerRight, 200f, true);
+        ui.Button(page, "Saved Games", Bill.TL, 100f, -864f, 254f, 76f, () => Go(Files), 40);
+        ui.Button(page, "Options", Bill.TL, 360f, -864f, 254f, 76f, () => Go(OptionsPage), 40);
+        ui.Button(page, "Quit", Bill.TL, 620f, -864f, 254f, 76f, game.Quit, 40);
+        ui.Label(page, "2.2", Bill.Tiny, Bill.BR, -30f, 18f, Theme.Milk, TextAnchor.LowerRight, 200f, true);
         Focus(first);
     }
 
@@ -268,6 +269,17 @@ public class Menu
         ui.Pic(card, Book.At("b_" + run.boss, "idle", 0), Bill.TR, -70f, -90f, 340f);
         ui.Label(card, R.dailyKey == day ? "Best " + Theme.Clock(R.daily) : "Not played today", 44, Bill.BL, 470f, 76f, Theme.Brown, TextAnchor.LowerLeft);
         Focus(ui.Button(card, "Begin", Bill.BL, 66f, 54f, 360f, 92f, () => game.Launch(() => Run.Daily(day))));
+    }
+
+    void Bakery()
+    {
+        Page("Endless Oven", 2);
+        var card = ui.Box(page, "card", Bill.C, 0f, 0f, 1180f, 560f).transform;
+        ui.Label(card, "Fresh rooms, one after another", 72, Bill.TL, 70f, -60f, Theme.Wine);
+        ui.Lines(card, "The castle bakes a new way through every time. Every fifth door has a boss behind it, and the rooms get longer and meaner until you crumble.", 44, Bill.TL, 70f, -170f, 740f, 190f, Theme.Cocoa);
+        ui.Pic(card, Book.Bit("fire"), Bill.TR, -110f, -160f, 230f);
+        ui.Label(card, R.oven > 0 ? $"Best: {R.oven} rooms" : "Not played yet", 44, Bill.BL, 470f, 76f, Theme.Brown, TextAnchor.LowerLeft);
+        Focus(ui.Button(card, "Begin", Bill.BL, 66f, 54f, 360f, 92f, () => game.Launch(() => Run.Oven(Environment.TickCount & 0xffff))));
     }
 
     void Prizes()
@@ -639,7 +651,7 @@ public class Menu
         if (run.won) ui.Actor(page, "graham", "cheer", Bill.C, 0f, 118f, 1.15f);
         else ui.Pic(page, Book.At("graham", "death", 3), Bill.C, 0f, 250f, 170f);
         ui.Label(page, run.won ? run.mode == Mode.Rematch ? "Boss Beaten!" : "Done!" : "Crumbled", 150, Bill.C, 0f, 20f, Theme.Gold, TextAnchor.MiddleCenter, 1600f, true);
-        string line = run.won ? $"Time {Theme.Clock(run.time)}      Hits {run.hits}      Grade {run.Grade}" : run.mode is Mode.Parade or Mode.Daily ? $"You reached {run.step + 1} of {run.stops.Count}" : "So close to a whole snack";
+        string line = run.won ? $"Time {Theme.Clock(run.time)}      Hits {run.hits}      Grade {run.Grade}" : run.mode == Mode.Oven ? $"Rooms crossed {run.step}      Time {Theme.Clock(run.time)}" : run.mode is Mode.Parade or Mode.Daily ? $"You reached {run.step + 1} of {run.stops.Count}" : "So close to a whole snack";
         ui.Label(page, line, 52, Bill.C, 0f, -104f, Theme.Milk, TextAnchor.MiddleCenter, 1400f, true);
         if (best) ui.Label(page, "New best", 60, Bill.C, 0f, -180f, Theme.Red, TextAnchor.MiddleCenter, 900f, true);
         var go = ui.Button(page, "Again", Bill.BC, -200f, 90f, 370f, 96f, () => again());

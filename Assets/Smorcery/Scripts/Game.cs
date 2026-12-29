@@ -97,6 +97,7 @@ public class Game : MonoBehaviour
             var (name, text) = run.mode switch
             {
                 Mode.Parade => ("Boss Parade", "Thirteen of them, one of you"), Mode.Daily => (run.twist.name, run.twist.text), Mode.Rematch => ("Again!", Rogues.Get(run.boss).name),
+                Mode.Oven => ("Endless Oven", "Nobody has seen these rooms before"),
                 Mode.Trial => (World.Zones[z], "Par " + Theme.Clock(Trophies.Par[z])), _ => (World.Zones[z], World.Mottos[z]),
             };
             Card(name, text, 2.1f);

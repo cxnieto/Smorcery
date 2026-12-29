@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-public enum Mode { Story, Parade, Trial, Daily, Rematch }
+public enum Mode { Story, Parade, Trial, Daily, Rematch, Oven }
 
 public class Twist
 {
@@ -108,6 +108,25 @@ public class Run
         return run.Begin();
     }
 
+    /// Fresh rooms until you crumble, with a boss every fifth door.
+    public static Run Oven(int seed)
+    {
+        var run = new Run(Mode.Oven, Kit(), seed);
+        run.c.hp = run.p.MaxHealth;
+        run.Bake();
+        return run;
+    }
+
+    void Bake()
+    {
+        if (global::Oven.Fight(step))
+        {
+            boss = Rogues.All[step / global::Oven.Every % Rogues.All.Length].id;
+            Enter(World.Get(Lair(boss)), "", true);
+        }
+        else Enter(global::Oven.Bake(global::Oven.Pick(seed, step), step / global::Oven.Every % World.Zones.Length), global::Oven.Back, false);
+    }
+
     public static List<(string room, string from)> Pool()
     {
         var pool = new List<(string, string)>();
@@ -128,11 +147,14 @@ public class Run
 
     void Enter(string room, string from)
     {
-        var r = World.Get(room);
         if (mode == Mode.Story && !p.rooms.Contains(room)) p.rooms.Add(room);
-        bool lair = mode is Mode.Parade or Mode.Rematch || (mode == Mode.Daily && step == stops.Count - 1);
+        Enter(World.Get(room), from, mode is Mode.Parade or Mode.Rematch || (mode == Mode.Daily && step == stops.Count - 1));
+    }
+
+    void Enter(Room r, string from, bool lair)
+    {
         sim = new Sim(r, from == "" && lair ? Door(r) : from, p, c, seed + step, mode != Mode.Story, mode == Mode.Trial);
-        if (mode == Mode.Daily) sim.shut = from;
+        if (mode is Mode.Daily or Mode.Oven) sim.shut = from;
         if (lair) { sim.locked = true; sim.Approach(); }
         moving = false;
         quiet = 0f;
@@ -174,9 +196,11 @@ public class Run
         string to = sim.leaveTo, from = sim.room.id;
         if (mode == Mode.Story) { Enter(to, from); return; }
         if (mode == Mode.Trial) { if (to == Goals[zone]) Win(); else Enter(to, from); return; }
-        if (++step >= stops.Count) { step--; Win(); return; }
+        bool fought = mode == Mode.Parade || mode == Mode.Oven && global::Oven.Fight(step);
+        if (++step >= stops.Count && mode != Mode.Oven) { step--; Win(); return; }
         if (!c.whole) { c.whole = true; c.hp += c.stored; c.stored = 0; }
-        c.hp = Math.Min(p.MaxHealth, c.hp + (mode == Mode.Parade ? 3 : 1));
+        c.hp = Math.Min(p.MaxHealth, c.hp + (fought ? 3 : 1));
+        if (mode == Mode.Oven) { Bake(); return; }
         Enter(stops[step].room, stops[step].from);
     }
 
@@ -186,6 +210,12 @@ public class Run
 
     public bool Record(Records r)
     {
+        if (mode == Mode.Oven)
+        {
+            if (step <= r.oven) return false;
+            r.oven = step;
+            return true;
+        }
         if (!won) return false;
         if (mode == Mode.Parade)
         {
