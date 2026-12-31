@@ -48,7 +48,8 @@ public static class Keys
 
     public static bool OnPad => Gamepad.current != null && (Keyboard.current == null || Gamepad.current.lastUpdateTime > Math.Max(Keyboard.current.lastUpdateTime, Mouse.current?.lastUpdateTime ?? 0));
 
-    static bool Held(string n) => Map[n].IsPressed();
+    // a tap that starts and ends between two frames still counts
+    static bool Held(string n) => Map[n].IsPressed() || Map[n].WasPressedThisFrame();
     public static bool Hit(string n) => Map[n].WasPressedThisFrame();
 
     public static Pad Read()

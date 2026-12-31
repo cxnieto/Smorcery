@@ -18,7 +18,7 @@ It started as S'Mage, my final project for Videogame 3. This is the same idea, d
 - **Boss Parade**, **Time Trials** and a **Daily Mischief** that changes every day
 - **Endless Oven**: rooms baked on the spot, a boss every fifth door, until you crumble
 - Three difficulties, three save slots, 30 trophies
-- Rebindable keys, gamepad, reduced motion and a dimmer background in the options
+- Rebindable keys, gamepad, reduced motion and a dimmer background in the options, also from the pause menu
 
 | | |
 |---|---|

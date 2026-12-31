@@ -17,8 +17,9 @@ public class Game : MonoBehaviour
     Func<Run> again;
     Action onShut, onTalked;
     readonly Queue<(Sprite face, string name, string text)> lines = new();
-    float debt, freeze, cardTime, rumble, slow;
-    bool mute;
+    float debt, freeze, cardTime, rumble, humming, slow;
+    Pad kept;
+    bool mute, away;
     string ending;
     float endTime;
 
@@ -27,7 +28,7 @@ public class Game : MonoBehaviour
 
     void Start()
     {
-        Application.targetFrameRate = 120;
+        InputSystem.onDeviceChange += Unplugged;
         stage = gameObject.AddComponent<Theatre>();
         stage.Init(Camera.main);
         hud = new Hud();
@@ -35,10 +36,18 @@ public class Game : MonoBehaviour
         Title();
     }
 
+    void Unplugged(InputDevice d, InputDeviceChange c)
+    {
+        if (d is Gamepad && c is InputDeviceChange.Disconnected or InputDeviceChange.Removed) away = true;
+    }
+
+    void OnApplicationFocus(bool on) { if (!on) away = true; }
+
     void Title()
     {
         state = State.Menu;
         run = null;
+        ending = null;
         hud.Hide();
         hud.Card(null, null);
         Sound.Music("menu");
@@ -84,6 +93,7 @@ public class Game : MonoBehaviour
     void Arrive()
     {
         debt = 0f;
+        kept = default;
         run.sim.events.Clear();
         stage.Load(run.sim);
         stage.Draw(0f);
@@ -127,12 +137,15 @@ public class Game : MonoBehaviour
     void Update()
     {
         float real = Mathf.Min(Time.unscaledDeltaTime, 0.05f), dt = Mathf.Min(Time.deltaTime, 0.05f);
-        bool esc = Keys.Hit("Pause");
+        bool esc = Keys.Hit("Pause"), east = Gamepad.current is { } g0 && g0.buttonEast.wasPressedThisFrame;
+        bool left = away;
+        away = false;
+        Sound.Quiet(state == State.Paused);
         string action = null;
         switch (state)
         {
             case State.Menu:
-                if (esc || Gamepad.current is { } g0 && g0.buttonEast.wasPressedThisFrame) menu.Back();
+                if (esc || east) menu.Back();
                 break;
 
             case State.Change:
@@ -154,7 +167,7 @@ public class Game : MonoBehaviour
                 break;
 
             case State.Play:
-                if (esc || Keys.Hit("Map")) { Book(Keys.Hit("Map") ? 0 : -1); break; }
+                if (esc || left || Keys.Hit("Map")) { Book(Keys.Hit("Map") ? 0 : -1); break; }
                 Play(dt);
                 if (state == State.Play && run.sim.near >= 0) action = Verb();
                 break;
@@ -165,35 +178,44 @@ public class Game : MonoBehaviour
                 break;
 
             case State.Paused:
-                if (esc || Keys.Hit("Map")) menu.Back();
+                if (esc || east || Keys.Hit("Map")) menu.Back();
                 break;
         }
         hud.Frame(run, stage, state == State.Play, action, real);
         rumble = Mathf.MoveTowards(rumble, 0f, real * 2.6f);
-        if (Gamepad.current != null && Options.Rumble) Gamepad.current.SetMotorSpeeds(rumble * 0.6f, rumble);
+        Hum(Options.Rumble && state != State.Paused ? rumble : 0f);
 #if UNITY_EDITOR
         Cheat();
 #endif
+    }
+
+    void Hum(float force)
+    {
+        if (force == humming) return;
+        humming = force;
+        Gamepad.current?.SetMotorSpeeds(force * 0.6f, force);
     }
 
     void Play(float dt)
     {
         freeze -= dt;
         slow -= dt;
+        // what is pressed while a blow lands, or between two ticks, waits for the next tick
+        var pad = kept = Pads().With(kept);
         if (freeze <= 0f)
         {
             debt += slow > 0f ? dt * 0.3f : dt;
-            var pad = Pads();
             while (debt >= Dt && !run.over && !run.moving && !run.fallen)
             {
                 debt -= Dt;
                 run.Tick(pad, Dt);
+                kept = default;
             }
         }
         var sim = run.sim;
         for (int i = 0; i < sim.events.Count && !Touring; i++) React(sim.events[i]);
         sim.events.Clear();
-        stage.Draw(dt);
+        stage.Draw(dt, Mathf.Clamp01(debt / Dt));
         if (state != State.Play) return;
         if (ending != null && (endTime -= dt) <= 0f)
         {
@@ -255,7 +277,9 @@ public class Game : MonoBehaviour
             case Cue.FoeHurt: freeze = 0.045f; rumble = Mathf.Max(rumble, 0.3f); break;
             case Cue.BossHurt: freeze = 0.03f; rumble = Mathf.Max(rumble, 0.3f); break;
             case Cue.Hurt: freeze = 0.12f; rumble = 1f; break;
-            case Cue.Slam: case Cue.Quake: rumble = 0.7f; break;
+            case Cue.Slam: case Cue.Quake: rumble = Mathf.Max(rumble, 0.7f); break;
+            case Cue.Dead: freeze = 0.16f; rumble = 1f; break;
+            case Cue.BossRoar: rumble = Mathf.Max(rumble, 0.6f); break;
             case Cue.BossWake:
                 Song();
                 var o = run.sim.bosses[0].spec;
@@ -264,6 +288,8 @@ public class Game : MonoBehaviour
                 break;
             case Cue.BossDead:
                 slow = 0.7f;
+                freeze = 0.12f;
+                rumble = 1f;
                 if (run.sim.bosses.Exists(b => b.stage != Stage.Dead)) break;
                 hud.Note("That is one boss fewer", 2.6f);
                 Sound.Music(Theme.Songs[run.sim.room.zone]);
@@ -378,6 +404,7 @@ public class Game : MonoBehaviour
         menu.Close();
         hud.Show();
         mute = true;
+        kept = default;
         state = State.Play;
     }
 
@@ -403,7 +430,11 @@ public class Game : MonoBehaviour
         Shut(Title);
     }
 
-    void OnDisable() => Gamepad.current?.SetMotorSpeeds(0f, 0f);
+    void OnDisable()
+    {
+        InputSystem.onDeviceChange -= Unplugged;
+        Gamepad.current?.SetMotorSpeeds(0f, 0f);
+    }
 
     void OnApplicationQuit() => Save.Write();
 

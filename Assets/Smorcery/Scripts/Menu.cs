@@ -50,6 +50,15 @@ public class Menu
         here = screen;
         focus = null;
         screen();
+        Enter();
+    }
+
+    void Enter(float seconds = 0.16f)
+    {
+        var e = page.gameObject.AddComponent<PageIn>();
+        e.seconds = seconds;
+        e.focus = EventSystem.current.currentSelectedGameObject;
+        EventSystem.current.SetSelectedGameObject(null);
     }
 
     void Again()
@@ -70,18 +79,19 @@ public class Menu
     void Page(string heading, int zone = -1)
     {
         Bill.Clear(ui.Root);
+        var behind = ui.Group(ui.Root, "Behind");
         page = ui.Group(ui.Root, "Page");
         if (title)
         {
             var raw = new GameObject("Bg", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
-            raw.transform.SetParent(page, false);
+            raw.transform.SetParent(behind, false);
             raw.GetComponent<RawImage>().texture = Book.Tex("Bg/bg" + Mathf.Max(0, zone));
             var fit = raw.GetComponent<AspectRatioFitter>();
             fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             fit.aspectRatio = 2400f / 1080f;
-            if (heading != null) ui.Shade(page, 0.35f);
+            if (heading != null) ui.Shade(behind, 0.35f);
         }
-        else ui.Shade(page, 0.62f);
+        else ui.Shade(behind, 0.62f);
         if (heading == null) return;
         ui.Heading(page, heading, Bill.TC, 0f, -36f, 92);
         ui.Button(page, "Back", Bill.BL, 60f, 36f, 220f, 84f, Back);
@@ -341,7 +351,7 @@ public class Menu
 
     Button Row(Transform parent, string label, Func<string> value, float x, float y, Action<int> step)
     {
-        var b = ui.Button(parent, label, Bill.TL, x, y, 760f, 80f, null, 40);
+        var b = ui.Button(parent, label, Bill.TL, x, y, 760f, 74f, null, 40);
         var press = b.GetComponent<Press>();
         press.label.alignment = TextAnchor.MiddleLeft;
         press.label.rectTransform.sizeDelta = new Vector2(660f, 60f);
@@ -366,12 +376,13 @@ public class Menu
         var card = ui.Box(page, "card", Bill.TC, 0f, title ? -150f : -190f, 1780f, title ? 760f : 720f).transform;
         string On(bool v) => v ? "On" : "Off";
         var first = Row(card, "Music", () => $"{Options.Music * 100f:0}%", 70f, -60f, d => { Options.Music = Step(Options.Music, d); Sound.Refresh(); });
-        Row(card, "Sounds", () => $"{Options.Sfx * 100f:0}%", 70f, -146f, d => { Options.Sfx = Step(Options.Sfx, d); Sound.Refresh(); });
-        Row(card, "Dim the background", () => On(Options.Contrast), 70f, -232f, d => Options.Contrast = !Options.Contrast);
-        Row(card, "Reduce motion", () => On(Options.Calm), 70f, -318f, d => Options.Calm = !Options.Calm);
-        Row(card, "Film grain", () => On(Options.Grain), 70f, -404f, d => Options.Grain = !Options.Grain);
-        Row(card, "Rumble", () => On(Options.Rumble), 70f, -490f, d => Options.Rumble = !Options.Rumble);
-        Row(card, "Full screen", () => On(Screen.fullScreen), 70f, -576f, d => Screen.fullScreen = !Screen.fullScreen);
+        Row(card, "Sounds", () => $"{Options.Sfx * 100f:0}%", 70f, -138f, d => { Options.Sfx = Step(Options.Sfx, d); Sound.Refresh(); });
+        Row(card, "Dim the background", () => On(Options.Contrast), 70f, -216f, d => Options.Contrast = !Options.Contrast);
+        Row(card, "Reduce motion", () => On(Options.Calm), 70f, -294f, d => Options.Calm = !Options.Calm);
+        Row(card, "Film grain", () => On(Options.Grain), 70f, -372f, d => Options.Grain = !Options.Grain);
+        Row(card, "Rumble", () => On(Options.Rumble), 70f, -450f, d => Options.Rumble = !Options.Rumble);
+        Row(card, "Full screen", () => On(Options.Full), 70f, -528f, d => Options.Full = !Options.Full);
+        Row(card, "Vertical sync", () => On(Options.Sync), 70f, -606f, d => Options.Sync = !Options.Sync);
         for (int i = 0; i < Keys.Names.Length; i++)
         {
             string n = Keys.Names[i];
@@ -657,5 +668,6 @@ public class Menu
         var go = ui.Button(page, "Again", Bill.BC, -200f, 90f, 370f, 96f, () => again());
         ui.Button(page, "Leave", Bill.BC, 200f, 90f, 370f, 96f, () => leave());
         Focus(go);
+        Enter(0.4f);
     }
 }

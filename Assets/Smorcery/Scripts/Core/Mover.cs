@@ -3,6 +3,8 @@ using System;
 public struct Mover
 {
     public float x, y, vx, vy, half, tall;
+    /// Where it was a tick ago, so the screen can draw between two ticks.
+    public float px, py;
     public bool grounded, head;
     public int wall;
 

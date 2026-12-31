@@ -20,7 +20,7 @@ public class Theatre : MonoBehaviour
     readonly Dictionary<Texture, Material> plains = new(), brights = new();
     Material plain, bright;
     MeshRenderer fill, tops, planks, edges;
-    SpriteRenderer back;
+    SpriteRenderer back, near;
     Camera cam;
     Room room;
     Sim sim;
@@ -46,6 +46,9 @@ public class Theatre : MonoBehaviour
         back = new GameObject("Back").AddComponent<SpriteRenderer>();
         back.sharedMaterial = plain;
         back.sortingOrder = -50;
+        near = new GameObject("Near").AddComponent<SpriteRenderer>();
+        near.sharedMaterial = plain;
+        near.sortingOrder = -40;
     }
 
     MeshRenderer Layer(string name, int order)
@@ -71,13 +74,17 @@ public class Theatre : MonoBehaviour
             fill.material.mainTexture = Book.Tex("Tex/fill" + zone);
             tops.material.mainTexture = Book.Tex("Tex/top" + zone);
             planks.material.mainTexture = Book.Tex("Tex/plank" + zone);
-            var t = Book.Tex("Bg/bg" + zone);
-            back.sprite = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect);
+            back.sprite = Whole(Book.Tex("Bg/bg" + zone));
+            near.sprite = Whole(Book.Tex("Bg/near" + zone));
+            near.drawMode = SpriteDrawMode.Tiled;
+            near.size = Vector2.Scale(near.sprite.rect.size / 100f, new Vector2(5f, 1f));
         }
         cam.orthographicSize = Size();
         look = Aim();
         Follow(0f, true);
     }
+
+    static Sprite Whole(Texture2D t) => Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect);
 
     float Size() => Mathf.Min(sim.bosses.Count > 0 ? Lair : View, room.h * 0.5f);
 
@@ -243,7 +250,48 @@ public class Theatre : MonoBehaviour
         }
     }
 
-    public void Draw(float dt)
+    readonly List<(float x, float y)> real = new();
+
+    /// Moves everything back to where it was between the last two ticks, and Restore puts it where it is.
+    void Blend(float k)
+    {
+        real.Clear();
+        void Body(ref Mover b) => Point(ref b.x, ref b.y, b.px, b.py);
+        void Point(ref float x, ref float y, float px, float py)
+        {
+            real.Add((x, y));
+            if (Mathf.Abs(x - px) + Mathf.Abs(y - py) > 1f) return;
+            x = Mathf.Lerp(px, x, k);
+            y = Mathf.Lerp(py, y, k);
+        }
+        Body(ref sim.hero.body);
+        if (sim.legs != null) Body(ref sim.legs.body);
+        foreach (var f in sim.foes) Body(ref f.body);
+        foreach (var b in sim.bosses) Body(ref b.body);
+        foreach (var s in sim.shots) Point(ref s.x, ref s.y, s.px, s.py);
+        foreach (var c in sim.crumbs) Point(ref c.x, ref c.y, c.px, c.py);
+    }
+
+    void Restore()
+    {
+        int i = 0;
+        (sim.hero.body.x, sim.hero.body.y) = real[i++];
+        if (sim.legs != null) (sim.legs.body.x, sim.legs.body.y) = real[i++];
+        foreach (var f in sim.foes) (f.body.x, f.body.y) = real[i++];
+        foreach (var b in sim.bosses) (b.body.x, b.body.y) = real[i++];
+        foreach (var s in sim.shots) (s.x, s.y) = real[i++];
+        foreach (var c in sim.crumbs) (c.x, c.y) = real[i++];
+    }
+
+    /// k is how far the clock is between the last tick and the next.
+    public void Draw(float dt, float k = 1f)
+    {
+        Blend(k);
+        Paint(dt);
+        Restore();
+    }
+
+    void Paint(float dt)
     {
         used = 0;
         Paint();
@@ -288,7 +336,13 @@ public class Theatre : MonoBehaviour
         float px = room.w > w * 2f ? (look.x - w) / (room.w - w * 2f) - 0.5f : 0f, py = room.h > h * 2f ? (look.y - h) / (room.h - h * 2f) - 0.5f : 0f;
         float sx = Mathf.Min(size.x * scale - w * 2f - 0.3f, (room.w - w * 2f) * 0.5f), sy = size.y * scale - h * 2f - 0.3f;
         back.transform.position = new Vector3(look.x - px * sx, look.y - py * sy, 0f);
-        back.color = Options.Contrast ? new Color(0.45f, 0.45f, 0.5f) : Color.white;
+        back.color = near.color = Options.Contrast ? new Color(0.45f, 0.45f, 0.5f) : Color.white;
+
+        // Pillars, branches and lamps halfway to the back wall: they slide past at half the speed and repeat forever.
+        size = near.sprite.rect.size / 100f;
+        scale = h * 2.3f / size.y;
+        near.transform.localScale = Vector3.one * scale;
+        near.transform.position = new Vector3(look.x - Mathf.Repeat(look.x * 0.5f, size.x * scale), look.y - py * h * 0.28f, 0f);
     }
 
     void Tiles()

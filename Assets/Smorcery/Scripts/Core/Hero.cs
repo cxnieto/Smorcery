@@ -7,6 +7,15 @@ public struct Pad
 {
     public int x, y;
     public bool jump, dash, attack, magic, charge, ult, use, whistle;
+
+    /// This pad with the buttons of an earlier one that no tick has seen yet.
+    public Pad With(in Pad p)
+    {
+        var a = this;
+        a.jump |= p.jump; a.dash |= p.dash; a.attack |= p.attack; a.magic |= p.magic;
+        a.charge |= p.charge; a.ult |= p.ult; a.use |= p.use; a.whistle |= p.whistle;
+        return a;
+    }
 }
 
 [Flags]

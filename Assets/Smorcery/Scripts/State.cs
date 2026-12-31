@@ -11,12 +11,26 @@ public static class Save
     public static Profile Current;
 
     public static int Slot { get => PlayerPrefs.GetInt(Key + "slot", 0); set => PlayerPrefs.SetInt(Key + "slot", value); }
-    public static Records Records => records ??= JsonUtility.FromJson<Records>(PlayerPrefs.GetString(Key + "records", "")) ?? new Records();
+    public static Records Records => records ??= Tidy(Read<Records>("records"));
     public static int Today => DateTime.Now.Year * 10000 + DateTime.Now.Month * 100 + DateTime.Now.Day;
+
+    /// A damaged save counts as an empty one instead of stopping the game.
+    static T Read<T>(string name) where T : class
+    {
+        try { return JsonUtility.FromJson<T>(PlayerPrefs.GetString(Key + name, "")); }
+        catch (ArgumentException) { return null; }
+    }
+
+    static Records Tidy(Records r)
+    {
+        r ??= new Records();
+        if (r.trials.Length < World.Zones.Length) Array.Resize(ref r.trials, World.Zones.Length);
+        return r;
+    }
 
     public static Profile Peek(int slot)
     {
-        var p = JsonUtility.FromJson<Profile>(PlayerPrefs.GetString(Key + slot, ""));
+        var p = Read<Profile>(slot.ToString());
         return p is { started: true } ? p : null;
     }
 
@@ -43,6 +57,7 @@ public static class Save
         records = null;
         Current = null;
         AudioListener.volume = Options.Sfx;
+        Options.Pace();
     }
 }
 
@@ -58,6 +73,30 @@ public static class Options
     public static bool Contrast { get => B("Contrast", false); set => Put("Contrast", value); }
     public static bool Calm { get => B("Calm", false); set => Put("Calm", value); }
     public static bool Rumble { get => B("Rumble", true); set => Put("Rumble", value); }
+    /// Follows the screen, or runs at 144 at most.
+    public static bool Sync { get => B("Sync", true); set { Put("Sync", value); Pace(); } }
     public static bool Grain { get => B("Grain", true); set => Put("Grain", value); }
+
+    public static void Pace()
+    {
+        QualitySettings.vSyncCount = Sync ? 1 : 0;
+        Application.targetFrameRate = 144;
+    }
+
+    static bool? full;
+
+    /// The window changes a frame later, so the answer is what was asked for last.
+    public static bool Full
+    {
+        get => full ?? Screen.fullScreen;
+        set
+        {
+            full = value;
+            var r = Screen.currentResolution;
+            if (value) Screen.SetResolution(r.width, r.height, FullScreenMode.FullScreenWindow);
+            else Screen.SetResolution(r.width * 3 / 4, r.height * 3 / 4, FullScreenMode.Windowed);
+        }
+    }
+
     public static string Bindings { get => PlayerPrefs.GetString(K + "Keys", ""); set => PlayerPrefs.SetString(K + "Keys", value); }
 }

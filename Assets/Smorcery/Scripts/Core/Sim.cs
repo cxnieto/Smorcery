@@ -8,7 +8,7 @@ public struct Event { public Cue cue; public float x, y; public int n; public st
 public class Shot
 {
     public string look;
-    public float x, y, vx, vy, gravity, life, size = 0.22f;
+    public float x, y, px, py, vx, vy, gravity, life, size = 0.22f;
     public int damage = 1, pierce;
     public bool mine, dead, sticky, burning, floor;
     public readonly List<object> hit = new();
@@ -22,7 +22,7 @@ public class Legs
     public int face = 1;
 }
 
-public class Crumb { public float x, y, vx, vy, life = 14f; public int worth = 1; public bool dead; }
+public class Crumb { public float x, y, px, py, vx, vy, life = 14f; public int worth = 1; public bool dead; }
 public struct Puff { public float x, y, r, life; }
 public struct Post { public float x, y, t; }
 
@@ -146,8 +146,19 @@ public class Sim
         return l < a ? (legs.body.x, legs.body.y) : (b.x, b.y);
     }
 
+    void Remember()
+    {
+        (hero.body.px, hero.body.py) = (hero.body.x, hero.body.y);
+        if (legs != null) (legs.body.px, legs.body.py) = (legs.body.x, legs.body.y);
+        foreach (var f in foes) (f.body.px, f.body.py) = (f.body.x, f.body.y);
+        foreach (var b in bosses) (b.body.px, b.body.py) = (b.body.x, b.body.y);
+        foreach (var s in shots) (s.px, s.py) = (s.x, s.y);
+        foreach (var c in crumbs) (c.px, c.py) = (c.x, c.y);
+    }
+
     public void Tick(Pad pad, float dt)
     {
+        Remember();
         time += dt;
         safe -= dt;
         hurtLock -= dt;
