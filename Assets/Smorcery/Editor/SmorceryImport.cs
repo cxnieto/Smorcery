@@ -19,7 +19,7 @@ public class SmorceryImport : AssetPostprocessor
         importer.filterMode = FilterMode.Bilinear;
         importer.maxTextureSize = 4096;
         importer.wrapMode = tex || file == "grain" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-        importer.textureCompression = sheet || file.StartsWith("bg") || file is "paper" ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
+        importer.textureCompression = sheet || file.StartsWith("bg") || file.StartsWith("near") || file is "paper" ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
         if (!ui) return;
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.spritePixelsPerUnit = 100f;
